@@ -1,0 +1,17 @@
+{
+  "name": "Encre & Bannières",
+  "short_name": "Encre",
+  "description": "Stratégie au stylet : campagne au tour par tour et batailles en temps réel.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b1a17",
+  "theme_color": "#1b1a17",
+  "lang": "fr",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
