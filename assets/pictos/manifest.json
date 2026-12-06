@@ -1,0 +1,286 @@
+{
+ "note": "Correspondance kit graphique → unités du jeu. Badges : u/<faction>-<type>-<i|v>.webp (i = indigo, côté 0 ; v = vermillon, côté 1).",
+ "units": {
+  "japon": {
+   "taisho": {
+    "source": "unites/samourai/general.png",
+    "indigo": "u/japon-taisho-i.webp",
+    "vermillon": "u/japon-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/samourai/lanciers.png",
+    "indigo": "u/japon-yari-i.webp",
+    "vermillon": "u/japon-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/samourai/samourais.png",
+    "indigo": "u/japon-samu-i.webp",
+    "vermillon": "u/japon-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/samourai/archers.png",
+    "indigo": "u/japon-yumi-i.webp",
+    "vermillon": "u/japon-yumi-v.webp"
+   },
+   "teppo": {
+    "source": "unites/samourai/arquebusiers.png",
+    "indigo": "u/japon-teppo-i.webp",
+    "vermillon": "u/japon-teppo-v.webp"
+   },
+   "kiba": {
+    "source": "unites/samourai/cavalerie.png",
+    "indigo": "u/japon-kiba-i.webp",
+    "vermillon": "u/japon-kiba-v.webp"
+   }
+  },
+  "mongols": {
+   "taisho": {
+    "source": "unites/mongols/khan.png",
+    "indigo": "u/mongols-taisho-i.webp",
+    "vermillon": "u/mongols-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/mongols/lanciers_mongols.png",
+    "indigo": "u/mongols-yari-i.webp",
+    "vermillon": "u/mongols-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/mongols/garde_du_khan.png",
+    "indigo": "u/mongols-samu-i.webp",
+    "vermillon": "u/mongols-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/mongols/archers_montes.png",
+    "indigo": "u/mongols-yumi-i.webp",
+    "vermillon": "u/mongols-yumi-v.webp"
+   },
+   "teppo": null,
+   "kiba": {
+    "source": "unites/mongols/cavalerie_lourde.png",
+    "indigo": "u/mongols-kiba-i.webp",
+    "vermillon": "u/mongols-kiba-v.webp"
+   }
+  },
+  "rome": {
+   "taisho": {
+    "source": "unites/rome/legat.png",
+    "indigo": "u/rome-taisho-i.webp",
+    "vermillon": "u/rome-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/rome/hastati.png",
+    "indigo": "u/rome-yari-i.webp",
+    "vermillon": "u/rome-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/rome/principes.png",
+    "indigo": "u/rome-samu-i.webp",
+    "vermillon": "u/rome-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/rome/archers.png",
+    "indigo": "u/rome-yumi-i.webp",
+    "vermillon": "u/rome-yumi-v.webp"
+   },
+   "teppo": {
+    "source": "unites/rome/velites.png",
+    "indigo": "u/rome-teppo-i.webp",
+    "vermillon": "u/rome-teppo-v.webp"
+   },
+   "kiba": {
+    "source": "unites/rome/equites.png",
+    "indigo": "u/rome-kiba-i.webp",
+    "vermillon": "u/rome-kiba-v.webp"
+   }
+  },
+  "gaulois": {
+   "taisho": {
+    "source": "unites/gaulois/chef_de_guerre.png",
+    "indigo": "u/gaulois-taisho-i.webp",
+    "vermillon": "u/gaulois-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/gaulois/lanciers_gaulois.png",
+    "indigo": "u/gaulois-yari-i.webp",
+    "vermillon": "u/gaulois-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/gaulois/guerriers.png",
+    "indigo": "u/gaulois-samu-i.webp",
+    "vermillon": "u/gaulois-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/gaulois/archers.png",
+    "indigo": "u/gaulois-yumi-i.webp",
+    "vermillon": "u/gaulois-yumi-v.webp"
+   },
+   "teppo": {
+    "source": "unites/gaulois/frondeurs.png",
+    "indigo": "u/gaulois-teppo-i.webp",
+    "vermillon": "u/gaulois-teppo-v.webp"
+   },
+   "kiba": {
+    "source": "unites/gaulois/cavaliers_nobles.png",
+    "indigo": "u/gaulois-kiba-i.webp",
+    "vermillon": "u/gaulois-kiba-v.webp"
+   }
+  },
+  "carthage": {
+   "taisho": {
+    "source": "unites/carthage/general_carthaginois.png",
+    "indigo": "u/carthage-taisho-i.webp",
+    "vermillon": "u/carthage-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/carthage/phalange_libyenne.png",
+    "indigo": "u/carthage-yari-i.webp",
+    "vermillon": "u/carthage-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/carthage/mercenaires_iberes.png",
+    "indigo": "u/carthage-samu-i.webp",
+    "vermillon": "u/carthage-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/carthage/archers.png",
+    "indigo": "u/carthage-yumi-i.webp",
+    "vermillon": "u/carthage-yumi-v.webp"
+   },
+   "teppo": {
+    "source": "unites/gaulois/frondeurs.png",
+    "indigo": "u/carthage-teppo-i.webp",
+    "vermillon": "u/carthage-teppo-v.webp"
+   },
+   "kiba": {
+    "source": "unites/carthage/elephants_de_guerre.png",
+    "indigo": "u/carthage-kiba-i.webp",
+    "vermillon": "u/carthage-kiba-v.webp"
+   }
+  },
+  "chevaliers": {
+   "taisho": {
+    "source": "unites/chevaliers/seigneur.png",
+    "indigo": "u/chevaliers-taisho-i.webp",
+    "vermillon": "u/chevaliers-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/chevaliers/lanciers.png",
+    "indigo": "u/chevaliers-yari-i.webp",
+    "vermillon": "u/chevaliers-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/chevaliers/hommes_d_armes.png",
+    "indigo": "u/chevaliers-samu-i.webp",
+    "vermillon": "u/chevaliers-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/chevaliers/archers_longs.png",
+    "indigo": "u/chevaliers-yumi-i.webp",
+    "vermillon": "u/chevaliers-yumi-v.webp"
+   },
+   "teppo": {
+    "source": "unites/chevaliers/arbaletriers.png",
+    "indigo": "u/chevaliers-teppo-i.webp",
+    "vermillon": "u/chevaliers-teppo-v.webp"
+   },
+   "kiba": {
+    "source": "unites/chevaliers/chevaliers.png",
+    "indigo": "u/chevaliers-kiba-i.webp",
+    "vermillon": "u/chevaliers-kiba-v.webp"
+   }
+  },
+  "vikings": {
+   "taisho": {
+    "source": "unites/vikings/jarl.png",
+    "indigo": "u/vikings-taisho-i.webp",
+    "vermillon": "u/vikings-taisho-v.webp"
+   },
+   "yari": {
+    "source": "unites/vikings/lanciers.png",
+    "indigo": "u/vikings-yari-i.webp",
+    "vermillon": "u/vikings-yari-v.webp"
+   },
+   "samu": {
+    "source": "unites/vikings/huscarls.png",
+    "indigo": "u/vikings-samu-i.webp",
+    "vermillon": "u/vikings-samu-v.webp"
+   },
+   "yumi": {
+    "source": "unites/vikings/archers.png",
+    "indigo": "u/vikings-yumi-i.webp",
+    "vermillon": "u/vikings-yumi-v.webp"
+   },
+   "teppo": null,
+   "kiba": {
+    "source": "unites/vikings/berserkers.png",
+    "indigo": "u/vikings-kiba-i.webp",
+    "vermillon": "u/vikings-kiba-v.webp"
+   }
+  }
+ },
+ "factions": {
+  "japon": {
+   "source": "factions/samourai.png",
+   "file": "f/japon.webp"
+  },
+  "mongols": {
+   "source": "factions/mongols.png",
+   "file": "f/mongols.webp"
+  },
+  "rome": {
+   "source": "factions/rome.png",
+   "file": "f/rome.webp"
+  },
+  "gaulois": {
+   "source": "factions/gaulois.png",
+   "file": "f/gaulois.webp"
+  },
+  "carthage": {
+   "source": "factions/carthage.png",
+   "file": "f/carthage.webp"
+  },
+  "chevaliers": {
+   "source": "factions/chevaliers.png",
+   "file": "f/chevaliers.webp"
+  },
+  "vikings": {
+   "source": "factions/vikings.png",
+   "file": "f/vikings.webp"
+  }
+ },
+ "interface": {
+  "aide": "i/aide.webp",
+  "anti_cavalerie": "i/anti_cavalerie.webp",
+  "armure": "i/armure.webp",
+  "arret": "i/arret.webp",
+  "attaque_melee": "i/attaque_melee.webp",
+  "aura_general": "i/aura_general.webp",
+  "charge": "i/charge.webp",
+  "charge_cavalerie": "i/charge_cavalerie.webp",
+  "choix_faction": "i/choix_faction.webp",
+  "couleur_equipe": "i/couleur_equipe.webp",
+  "defaite": "i/defaite.webp",
+  "deplacement": "i/deplacement.webp",
+  "escarmouche": "i/escarmouche.webp",
+  "formation": "i/formation.webp",
+  "garde": "i/garde.webp",
+  "lecture": "i/lecture.webp",
+  "moral": "i/moral.webp",
+  "musique": "i/musique.webp",
+  "parametres": "i/parametres.webp",
+  "pause": "i/pause.webp",
+  "peur": "i/peur.webp",
+  "portee": "i/portee.webp",
+  "rechargement": "i/rechargement.webp",
+  "retraite": "i/retraite.webp",
+  "rotation": "i/rotation.webp",
+  "selection_unite": "i/selection_unite.webp",
+  "son": "i/son.webp",
+  "tenir_position": "i/tenir_position.webp",
+  "tir": "i/tir.webp",
+  "victoire": "i/victoire.webp",
+  "vie": "i/vie.webp",
+  "vitesse": "i/vitesse.webp",
+  "volee": "i/volee.webp"
+ }
+}

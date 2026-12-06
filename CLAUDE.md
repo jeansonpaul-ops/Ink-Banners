@@ -25,6 +25,23 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - **Intro** (`#intro`, en tout début de `<body>`) : scriptorium, 3 phrases de chronique, chute du sceau, logo qui se déroule, trait de plume, puis « Touche l'écran ». Un toucher saute à la fin, un second ouvre le menu. Le bouton « Passer » sort directement. Si « animations réduites » est activé, l'intro s'affiche directement à l'état final.
 - Le HUD de bataille doit rester sur une seule ligne à 1180 px (`font-size-adjust:.44` sur le HUD, `.go` en 14 px).
 
+## Kit pictos (dans `assets/pictos/`, intégré le 6 déc. 2026)
+- `manifest.json` : correspondance kit → unités du jeu (faction, type `taisho/yari/samu/yumi/teppo/kiba`).
+- Badges d'unités : `u/<faction>-<type>-i.webp` (indigo, **côté 0**) et `-v.webp` (vermillon, **côté 1**). La variante suit l'index du côté, comme les couleurs 3D, et non `mySide`. Helpers JS : `badgeF(f,t,side)` et `badgeU(t,side)`.
+- Pas de badge pour **Lance-bombes** (Mongols) ni **Lanceurs de haches** (Vikings) : ces deux unités gardent un disque de cire avec leur abréviation (Bom, Hac). Les Frondeurs baléares (Carthage) réutilisent le badge des frondeurs gaulois.
+- Emblèmes de faction : `f/<faction>.webp` (helper `facImg(f)`) dans le choix de faction, le recrutement, les campagnes et le bandeau de bataille.
+- Pictos de commandes : `i/<nom>.webp` (helper `PIC(nom)`) pour Tenir, Courir, Ralliement, Inspiration, l'ordre, les PV, le moral, les munitions, la vitesse, le son, « Commencer », et les sceaux victoire / défaite / attaque / paramètres.
+- Le champ de bataille 3D n'affiche aucun picto : la lisibilité passe avant tout.
+
+## Figurines 3D (dans `assets/figs/`, intégrées le 6 déc. 2026)
+- Source : 42 GLB détaillés (16 000 à 56 000 triangles, statiques, version indigo seulement). Conversion par `figs.py` (hors dépôt) : socle retiré, allègement pièce par pièce, couleurs par sommet (sRGB) et masque `TEAM_COLOR`.
+- Deux niveaux de détail par unité : `<faction>-<type>.bin` (proche, environ 1 900 à 6 200 triangles) et `-lo.bin` (lointain, environ 700 à 1 500). `figs.json` donne le nombre de sommets et d'index.
+- Affichage : `figPrepare()` (appelé par `applyFactions`) télécharge les fichiers en parallèle et crée un maillage instancié par (faction, type, côté, niveau). `drawSoldiers()` choisit le niveau selon la distance à la caméra (`FIG_NEAR`). La couleur d'équipe vient de `COL.side[côté]`, et les autres couleurs sont éclaircies par `FIG_GAIN`.
+- Animation : les figurines sont statiques. Le jeu ajoute un balancement de marche et une fente au combat. Les vraies animations de membres n'existent que pour les soldats procéduraux.
+- **Mode « Simple »** et fichiers absents : retour automatique aux soldats procéduraux d'origine. Le passage automatique en « Simple » quand le jeu ralentit reste actif.
+- Les portraits (fiche, recrutement, Règles) sont regénérés avec les figurines dès qu'elles sont chargées.
+- Débogage : `EBfig()` dans la console.
+
 ## Fichiers du kit (dans `assets/brand/`, en WebP)
 | Fichier | Contenu | Usage prévu | Limites |
 |---|---|---|---|
