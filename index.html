@@ -7,11 +7,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ink & Banners">
-<meta name="theme-color" content="#1b1a17">
+<meta name="theme-color" content="#1a0b10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Ink &amp; Banners</title>
+<link rel="preload" as="image" href="assets/brand/ib-fond-scriptorium.webp">
+<link rel="preload" as="image" href="assets/brand/ib-logo-ecran-titre.webp">
+<link rel="preload" as="image" href="assets/brand/ib-sceau.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/eb-garamond-latin-400-italic.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/cinzel-latin-600-normal.woff2">
 <style>
 @font-face{font-family:"Shippori Mincho B1";font-weight:500;font-display:swap;src:url(assets/fonts/shippori-mincho-b1-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Shippori Mincho B1";font-weight:500;font-display:swap;src:url(assets/fonts/shippori-mincho-b1-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -23,12 +28,27 @@
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(assets/fonts/zen-kaku-gothic-new-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Yuji Syuku";font-weight:400;font-display:swap;src:url(assets/fonts/yuji-syuku-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Yuji Syuku";font-weight:400;font-display:swap;src:url(assets/fonts/yuji-syuku-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/* VOICE: tendu et sobre, la table de guerre d'un daimyo
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/cinzel-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/cinzel-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/cinzel-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/cinzel-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/cinzel-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/cinzel-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/eb-garamond-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/eb-garamond-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/eb-garamond-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/eb-garamond-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* IDENTITÉ (déc. 2026) : chronique héraldique — cire bordeaux, or, parchemin, Cinzel + EB Garamond. Ancienne note :
+   VOICE: tendu et sobre, la table de guerre d'un daimyo
    IDEA: une carte peinte sur washi, en relief sur une table de bois ; une campagne au tour par tour, des batailles en temps réel
    PICTURE: le champ de bataille 3D, avec châteaux, pluie, neige, torches ; la carte du Japon central pour la campagne
    COLOUR+TYPE: washi #ede3cc, encre #1b1a17, indigo #1f3a6e (toi), vermillon #c2362b (ennemi) ; Shippori Mincho + Zen Kaku Gothic
    LAYOUT: bandeau en haut, scène dessous, barre des régiments en bas, fiche à gauche, caméra à droite */
-:root{--brush:"Yuji Syuku",var(--serif);--serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;--t2:rgba(237,227,204,.74);--you:#1f3a6e;--youD:#5576bd;color-scheme:light dark;--bg:light-dark(#2a2522,#151210);--washi:#ede3cc;--ink:#1b1a17;--ind:#1f3a6e;--ver:#c2362b;--gold:#d8a530}
+:root{--brush:"Cinzel","Shippori Mincho B1","Hiragino Mincho ProN",serif;--serif:"EB Garamond","Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"EB Garamond","Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;--wax:#5a1d2f;--wax2:#3a0f1d;--waxD:#2e0c1a;--gilt:#c9a25e;--giltL:#e8cf95;--parch:#d7bf96;--t2:rgba(237,227,204,.74);--you:#1f3a6e;--youD:#5576bd;color-scheme:light dark;--bg:light-dark(#2a2522,#151210);--washi:#ede3cc;--ink:#1b1a17;--ind:#1f3a6e;--ver:#c2362b;--gold:#d8a530}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -43,8 +63,99 @@ button:disabled{opacity:.4;cursor:default}
 .q{border-color:transparent;background:transparent;color:var(--t2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* ---------- INTRO (chronique → sceau → logo) ---------- */
+.intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0d0507;color:#f0e2c0;cursor:pointer;-webkit-user-select:none;user-select:none;--lw:min(84vw,900px,118dvh);transition:opacity .8s ease}
+.intro.out{opacity:0;pointer-events:none}
+.in-bg{position:absolute;inset:-2%;background:#120a08 url(assets/brand/ib-fond-scriptorium.webp) center/cover;opacity:0;transform:scale(1.14);transition:opacity 2.2s ease,transform 16s cubic-bezier(.2,.6,.3,1)}
+.in-glow{position:absolute;inset:0;background:radial-gradient(circle at 40% 47%,rgba(255,176,90,.38),rgba(255,140,60,.08) 22%,transparent 40%);mix-blend-mode:screen;opacity:0;transition:opacity 2s ease}
+.in-dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(12,4,7,.2),rgba(12,4,7,.92) 78%);opacity:.45;transition:opacity 1.2s ease}
+.intro.s-bg .in-bg,.intro.fin .in-bg{opacity:1;transform:scale(1)}
+.intro.s-bg .in-glow,.intro.fin .in-glow{opacity:1;animation:inFlick 3.2s ease-in-out infinite alternate}
+@keyframes inFlick{0%{opacity:.65}30%{opacity:.95}55%{opacity:.75}80%{opacity:1}100%{opacity:.7}}
+.intro.s-seal .in-dark,.intro.fin .in-dark{opacity:.94}
+.in-lines{position:absolute;left:0;right:0;top:58%;height:3em;text-align:center;pointer-events:none}
+.in-lines::before{content:"";position:absolute;left:4%;right:4%;top:-1.6em;height:4.6em;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(10,4,6,.78),rgba(10,4,6,.35) 60%,transparent 100%);opacity:0;transition:opacity 1s ease}
+.intro.l1 .in-lines::before,.intro.l2 .in-lines::before,.intro.l3 .in-lines::before{opacity:1}
+.in-l{position:absolute;left:6%;right:6%;top:0;margin:0;font:italic 400 clamp(22px,3.4vw,38px)/1.25 "EB Garamond",Georgia,serif;letter-spacing:.14em;color:#f2e4c4;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity .7s ease,filter .7s ease,transform .9s ease,letter-spacing 1.4s ease}
+.intro.l1 [data-n="1"],.intro.l2 [data-n="2"],.intro.l3 [data-n="3"]{opacity:1;filter:none;transform:none;letter-spacing:.02em;transition-duration:1s,1s,1.2s,1.6s}
+.in-stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.in-stage>*{grid-area:1/1}
+.intro.s-hit .in-stage{animation:inShake .38s cubic-bezier(.3,.7,.4,1)}
+@keyframes inShake{0%{transform:translate(0,0)}20%{transform:translate(-5px,4px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}100%{transform:none}}
+.in-seal{width:min(36vmin,270px);height:auto;opacity:0;transform:scale(2.7) rotate(-16deg);filter:drop-shadow(0 30px 30px rgba(0,0,0,.0));transition:transform .46s cubic-bezier(.6,0,.95,.5),opacity .3s ease,filter .46s ease}
+.intro.s-seal .in-seal{opacity:1;transform:scale(1) rotate(-4deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))}
+.intro.s-logo .in-seal,.intro.fin .in-seal{opacity:0;transform:scale(.82) rotate(-4deg);filter:blur(6px);transition:opacity .7s ease,transform .8s ease,filter .7s ease}
+.in-splash{position:relative;width:0;height:0}
+.in-splash i{position:absolute;left:0;top:0;width:var(--s,12px);height:var(--s,12px);margin:calc(var(--s,12px)/-2);border-radius:50% 46% 54% 50%;background:var(--c,#2a0b14);opacity:0}
+.in-splash i:nth-child(1){--a:-12deg;--d:min(24vmin,190px);--s:16px}.in-splash i:nth-child(2){--a:28deg;--d:min(20vmin,160px);--s:9px;--c:#c9a25e}
+.in-splash i:nth-child(3){--a:70deg;--d:min(26vmin,200px);--s:13px}.in-splash i:nth-child(4){--a:118deg;--d:min(22vmin,175px);--s:8px;--c:#e8cf95}
+.in-splash i:nth-child(5){--a:160deg;--d:min(25vmin,195px);--s:18px}.in-splash i:nth-child(6){--a:205deg;--d:min(19vmin,150px);--s:10px;--c:#c9a25e}
+.in-splash i:nth-child(7){--a:244deg;--d:min(27vmin,210px);--s:12px}.in-splash i:nth-child(8){--a:290deg;--d:min(21vmin,165px);--s:7px;--c:#e8cf95}
+.in-splash i:nth-child(9){--a:330deg;--d:min(23vmin,180px);--s:14px}
+.intro.s-hit .in-splash i{animation:inSplat .9s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes inSplat{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1)}}
+.in-logo{position:relative;width:var(--lw);aspect-ratio:1920/1047;opacity:0;clip-path:inset(0 50% 0 50%);transition:clip-path 1.15s cubic-bezier(.2,.7,.2,1),opacity .5s ease;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);filter:brightness(.92) sepia(.1)}
+.in-logo img{display:block;width:100%;height:100%}
+.in-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,180,.55) 50%,transparent 65%);mix-blend-mode:soft-light;transform:translateX(-120%)}
+.intro.s-logo .in-logo,.intro.fin .in-logo{opacity:1;clip-path:inset(0 0 0 0)}
+.intro.s-logo .in-logo::after{animation:inSheen 1.8s ease-in-out .9s forwards}
+@keyframes inSheen{to{transform:translateX(120%)}}
+.in-pen{position:relative;width:calc(var(--lw)*.42);height:calc(var(--lw)*.045);transform:translateY(calc(var(--lw)*.205))}
+.in-pen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.in-pen path{fill:none;stroke:#2a1410;stroke-width:3;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.3s cubic-bezier(.45,0,.4,1)}
+.in-pen img{position:absolute;left:2%;top:58%;width:calc(var(--lw)*.12);transform:translate(-96%,-93%);opacity:0;transition:left 1.3s cubic-bezier(.45,0,.4,1),opacity .4s ease;filter:drop-shadow(2px 4px 4px rgba(0,0,0,.35))}
+.intro.s-pen .in-pen path,.intro.fin .in-pen path{stroke-dashoffset:0}
+.intro.s-pen .in-pen img,.intro.fin .in-pen img{left:98%;opacity:1}
+.in-tap{position:absolute;left:0;right:0;bottom:calc(7% + env(safe-area-inset-bottom));margin:0;text-align:center;font:600 clamp(13px,1.5vw,16px)/1.3 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#e8cf95;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .8s ease}
+.intro.s-tap .in-tap,.intro.fin .in-tap{opacity:1;animation:inPulse 2.4s ease-in-out infinite}
+@keyframes inPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.in-skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid rgba(232,207,149,.45);background:rgba(20,8,10,.45);color:#e8cf95;font:500 15px/1 "EB Garamond",Georgia,serif;letter-spacing:.06em;opacity:0;transition:opacity .6s ease;cursor:pointer}
+.intro.s-skip .in-skip{opacity:.85}.intro.fin .in-skip{opacity:0;pointer-events:none}
+.intro.fin .in-l{opacity:0}
+.intro.fin *{transition-duration:.6s}
+.intro.fin .in-bg{transition:opacity .6s ease}
+body.intro-on .ov{visibility:hidden}
+</style>
 </head>
 <body>
+<div id="intro" class="intro" role="dialog" aria-label="Introduction — touche pour continuer" tabindex="-1">
+  <div class="in-bg"></div><div class="in-glow"></div><div class="in-dark"></div>
+  <div class="in-lines" aria-live="polite">
+    <p class="in-l" data-n="1">Kyōto, la Gaule, Carthage, Paris…</p>
+    <p class="in-l" data-n="2">Partout, des armées attendent leurs ordres.</p>
+    <p class="in-l" data-n="3">Prends la plume. Trace la guerre.</p>
+  </div>
+  <div class="in-stage">
+    <img class="in-seal" src="assets/brand/ib-sceau.webp" alt="">
+    <div class="in-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="in-logo"><img src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"></div>
+    <div class="in-pen" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><path pathLength="600" d="M8 24C60 10 110 34 160 22S250 8 300 20s60 10 92 2"/></svg><img src="assets/brand/ib-plume.webp" alt=""></div>
+  </div>
+  <p class="in-tap">Touche l’écran pour prendre la plume</p>
+  <button class="in-skip" type="button">Passer</button>
+</div>
+<script>
+(()=>{const el=document.getElementById('intro');if(!el)return;
+  const T=[],at=(ms,f)=>T.push(setTimeout(f,ms)),add=c=>el.classList.add(c),rm=c=>el.classList.remove(c);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let state='play',gone=false;
+  function fin(){T.forEach(clearTimeout);T.length=0;el.className='intro fin';state='fin'}
+  function leave(){if(gone)return;gone=true;T.forEach(clearTimeout);state='out';el.classList.add('out');document.body.classList.remove('intro-on');
+    setTimeout(()=>el.remove(),reduce?0:850)}
+  document.body.classList.add('intro-on');
+  el.addEventListener('pointerup',e=>{if(e.target.closest('.in-skip'))return;state==='fin'?leave():fin()});
+  el.querySelector('.in-skip').addEventListener('click',e=>{e.stopPropagation();leave()});
+  addEventListener('keydown',e=>{if(gone)return;if(e.key==='Escape')leave();else if(e.key==='Enter'||e.key===' '){e.preventDefault();state==='fin'?leave():fin()}});
+  if(reduce){fin();return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>add('s-bg')));
+  at(500,()=>add('s-skip'));
+  at(900,()=>add('l1'));at(2700,()=>{rm('l1');add('l2')});at(4500,()=>{rm('l2');add('l3')});at(6300,()=>rm('l3'));
+  at(6500,()=>add('s-seal'));at(6960,()=>add('s-hit'));
+  at(7750,()=>add('s-logo'));at(8950,()=>add('s-pen'));
+  at(10300,()=>{add('s-tap');state='fin'});
+})();
+</script>
 <style>
 .app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .hud{display:flex;align-items:center;gap:8px 16px;padding:8px 16px;flex-wrap:wrap;position:relative;color:var(--ink);background:var(--washi) url(assets/washi.jpg) center/600px;border-bottom:3px solid var(--ink);--t2:rgba(27,26,23,.68);z-index:3}
@@ -224,6 +335,62 @@ body.imm .mini{display:flex}body.imm .note{top:70px}
 </style>
 <div class="ov on" id="ov"><svg id="ovDeco" class="ovdeco" aria-hidden="true" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><defs><pattern id="eb-gl" patternUnits="userSpaceOnUse" width="256" height="256"><image href="assets/gold-leaf.jpg" width="256" height="256"/></pattern><pattern id="eb-sg" patternUnits="userSpaceOnUse" width="40" height="20"><rect width="40" height="20" fill="#2F5E8C"/><g fill="none" stroke="#9CC0D8" stroke-width="1.6"><path d="M0 20a20 20 0 0 1 40 0M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0"/><path d="M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0"/></g></pattern><pattern id="eb-wa" patternUnits="userSpaceOnUse" width="400" height="400"><image href="assets/washi.jpg" width="400" height="400"/></pattern></defs><rect x="-60" y="40" width="420" height="46" rx="23.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="10" cy="44" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="103" cy="44" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="197" cy="44" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="290" cy="44" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="-54" y="46" width="408" height="38" rx="20.0" fill="url(#eb-gl)"/><rect x="780" y="90" width="480" height="46" rx="23.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="846" cy="94" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="933" cy="94" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1020" cy="94" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1107" cy="94" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1194" cy="94" r="21" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="786" y="96" width="468" height="38" rx="20.0" fill="url(#eb-gl)"/><rect x="-40" y="690" width="380" height="44" rx="22.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="24" cy="694" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="108" cy="694" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="192" cy="694" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="276" cy="694" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="-34" y="696" width="368" height="36" rx="19.0" fill="url(#eb-gl)"/><rect x="840" y="700" width="420" height="44" rx="22.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="909" cy="704" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1003" cy="704" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1097" cy="704" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="1191" cy="704" r="20" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="846" y="706" width="408" height="36" rx="19.0" fill="url(#eb-gl)"/></svg><div class="scroll" id="ovBox"><div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Préparation de la table de guerre…</p></div></div>
 
+<style>
+/* ================= IDENTITÉ HÉRALDIQUE (cire, or, parchemin) ================= */
+body{background:#1a0b10;font-size-adjust:.47}
+.intro{font-size-adjust:none}
+.go,.hud .go,.scroll .go,.mini .go,.mini button.go{background:linear-gradient(180deg,#6e2539,var(--wax) 55%,var(--wax2));border:1.5px solid var(--gilt);color:#f6e6c0;font-family:var(--brush);font-weight:600;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:0 3px 0 var(--waxD),inset 0 1px 0 rgba(255,225,180,.22);border-radius:6px}
+.go:not(:disabled):active,.scroll .go:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 var(--waxD),inset 0 1px 0 rgba(255,225,180,.22)}
+button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
+/* bandeau de jeu */
+.hud{border-bottom:2px solid var(--gilt);box-shadow:0 2px 0 var(--wax2),0 6px 14px -6px rgba(0,0,0,.5)}
+.hud,.mini,.card,.cam,.ubar,.note{font-size-adjust:.44}
+.hud .go,.mini .go{font-size:14px;letter-spacing:.02em;padding:8px 14px}
+.clock b{font-family:var(--brush);font-size:18px;letter-spacing:0}
+.prog{background:linear-gradient(90deg,var(--gilt),var(--giltL))}
+/* fonds des écrans de menu : le scriptorium */
+.ov{background:linear-gradient(rgba(16,6,9,.5),rgba(16,6,9,.78)),#140a08 url(assets/brand/ib-fond-scriptorium.webp) center/cover no-repeat;box-shadow:inset 0 0 0 10px #12070a,inset 0 0 0 11.5px var(--gilt),inset 0 0 120px rgba(0,0,0,.75);padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.ovdeco{display:none}
+@media (hover:hover) and (pointer:fine){.ov,.intro{cursor:url(assets/brand/ib-curseur-plume-64.png) 2 2,auto}.ov button{cursor:url(assets/brand/ib-curseur-plume-64.png) 2 2,pointer}}
+/* parchemins */
+.scroll{background:linear-gradient(rgba(215,191,150,.38),rgba(205,178,132,.42)),var(--washi) url(assets/washi.jpg) center/600px;border:1.5px solid #6b4a2a;border-radius:4px;box-shadow:0 0 0 4px rgba(239,227,200,.92),0 0 0 5.5px var(--gilt),0 22px 48px -14px rgba(0,0,0,.8)}
+.scroll h1{font-family:var(--brush);font-weight:600;color:var(--wax);letter-spacing:.01em}
+.scroll h2,.pinfo h3,.cbar b,.cchd b{font-family:var(--brush);font-weight:600;color:var(--wax)}
+.scroll h2{font-size:21px}
+.scroll button{border:1.5px solid rgba(90,29,47,.5);border-radius:5px;background:rgba(255,249,234,.55)}
+.scroll .go{font-size:17px;border-color:var(--gilt);box-shadow:0 3px 0 var(--waxD),inset 0 1px 0 rgba(255,225,180,.22)}
+.seg button.on,.cact button.on{background:var(--wax);color:#f6e6c0;border-color:var(--wax2)}
+.menu b,.unitrow b,.ulist b{font-family:var(--brush);font-weight:600}
+.cc{border:1.5px solid #6b4a2a;border-radius:4px;box-shadow:0 0 0 3px rgba(239,227,200,.7),0 0 0 4px rgba(201,162,94,.8),0 10px 20px -10px rgba(0,0,0,.5)}
+.pinfo{box-shadow:inset 0 14px 0 -8px var(--wax),inset 0 -14px 0 -8px var(--wax)}
+/* sceau de cire */
+.seal{width:76px;height:76px;border-radius:50%;box-shadow:none;background:url(assets/brand/ib-sceau.webp) center/contain no-repeat;font-size:0;color:transparent;transform:rotate(-6deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+/* --- menu principal : logo + quatre bannières --- */
+.scroll.byobu{max-width:1240px}
+.bytop{gap:4px;margin-bottom:6px}
+.bytitle{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center}
+.bylogo{display:block;width:min(560px,66vw,calc((100dvh - 400px)*1.834));height:auto;margin:-2% 0 -4%;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);filter:brightness(.9) sepia(.12)}
+.bytitle span{font:italic 400 clamp(15px,1.7vw,19px)/1.3 var(--serif);color:#f0e0bd;letter-spacing:.06em;text-shadow:0 2px 8px #000}
+.byact{margin-top:6px}
+.byscreen{--bw:min(236px,21vw,calc((100dvh - 360px)*.639));display:grid;grid-template-columns:repeat(4,var(--bw));justify-content:center;gap:clamp(10px,2.4vw,34px);border:0;box-shadow:none;background:none;height:auto;min-height:0;margin-top:4px}
+.byscreen .bp{width:var(--bw);aspect-ratio:575/900;height:auto;padding:0;border:0;border-radius:0;background:url(assets/brand/ib-banniere-vide.webp) center/100% 100% no-repeat;overflow:visible;text-align:center;transform-origin:50% 2%;animation:bnSway 7s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -1.9s);filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.bp:first-child,.bp:nth-child(3){border-left:0}
+.byscreen .bp.pr{filter:drop-shadow(0 0 16px rgba(232,207,149,.35)) drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+@keyframes bnSway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.byscreen .bp:active{animation-play-state:paused}.bp:active .bn-in{transform:translateY(3px);filter:brightness(1.12)}
+.bp:focus-visible{outline:3px solid var(--giltL);outline-offset:4px}
+.bn-in{position:absolute;inset:27% 17% 14%;display:flex;flex-direction:column;align-items:center;gap:6%;transition:transform .12s ease-out,filter .12s}
+.bp .emb{position:static;width:36%;height:auto;flex:none;fill:none;stroke:var(--giltL);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--waxD))}
+.bp .emb circle{fill:var(--giltL);stroke:none}
+.bn-in b{font:600 clamp(14px,1.75vw,22px)/1.1 var(--brush);letter-spacing:.04em;color:#f3d995;text-shadow:0 1px 0 var(--waxD),0 0 10px rgba(0,0,0,.45);margin-top:4%}
+.bn-in small{text-wrap:balance;max-width:100%;font:italic 400 clamp(12px,1.25vw,15px)/1.25 var(--serif);color:rgba(246,232,200,.86)}
+.byfoot{margin-top:10px}
+.byfoot .qrow{border:1.5px solid #6b4a2a;border-radius:4px;box-shadow:0 0 0 3px rgba(239,227,200,.85),0 0 0 4px var(--gilt),0 10px 20px -8px rgba(0,0,0,.7)}
+@media(max-width:560px){.byscreen{--bw:min(42vw,200px);grid-template-columns:repeat(2,var(--bw))}.byscreen .bp{height:auto}}
+@media(max-height:620px) and (min-width:561px){.bylogo{width:min(420px,50vw)}.byscreen{--bw:min(200px,19vw,calc((100dvh - 250px)*.639))}}
+@media(orientation:portrait) and (min-width:561px){.byscreen{--bw:min(230px,30vw,calc((100dvh - 520px)*.32));grid-template-columns:repeat(2,var(--bw));column-gap:clamp(24px,6vw,60px);row-gap:18px}}
+.setq{margin-top:6px}.setq-n{font-size:14px!important;color:var(--t2);margin:6px 0 4px!important}
+</style>
 <script src="assets/three.min.js"></script>
 <script>
 {
@@ -244,10 +411,10 @@ const BASE_ARMY=['taisho','yari','samu','yari','yumi','teppo','kiba','kiba'];
 const BASE_TY=JSON.parse(JSON.stringify(TY));
 const FACTIONS={
   japon:{n:'Clan samouraï',era:'japon',castle:'japon',flag:'japon',seal:'戦',units:{},mod:{}},
-  mongols:{n:'Mongols',era:'japon',castle:'palisade',flag:'mongol',seal:'蒙',
-    units:{yari:{n:'Lanciers mongols',g:'槍',d:'Infanterie légère à la lance. Rapide ; ×2 contre la cavalerie, mais moins solide.'},samu:{n:'Garde du Khan',g:'衛',d:'Fantassins d’élite en armure lamellaire. Frappent fort ; armure contre les tirs (×0,6).'},
-      yumi:{n:'Archers montés',g:'弓',d:'Archers à cheval : portée 300 pas, 30 volées, tirent en galopant presque sans perte. Fragiles au contact.'},teppo:{n:'Lance-bombes',g:'砲',d:'Bombes de fer et de poudre jusqu’à 200 pas : dégâts et panique ; ratent sous la pluie.'},
-      kiba:{n:'Cavalerie lourde',g:'騎',d:'Lanciers cuirassés. Charge puissante, surtout de flanc ou de dos.'},taisho:{n:'Khan',g:'汗',d:'Le Khan et sa garde. Aura de 220 pas, cri de ralliement et inspiration ; s’il tombe, l’armée vacille.'}},
+  mongols:{n:'Mongols',era:'japon',castle:'palisade',flag:'mongol',seal:'KHAN',
+    units:{yari:{n:'Lanciers mongols',g:'Lan',d:'Infanterie légère à la lance. Rapide ; ×2 contre la cavalerie, mais moins solide.'},samu:{n:'Garde du Khan',g:'Gar',d:'Fantassins d’élite en armure lamellaire. Frappent fort ; armure contre les tirs (×0,6).'},
+      yumi:{n:'Archers montés',g:'ArM',d:'Archers à cheval : portée 300 pas, 30 volées, tirent en galopant presque sans perte. Fragiles au contact.'},teppo:{n:'Lance-bombes',g:'Bom',d:'Bombes de fer et de poudre jusqu’à 200 pas : dégâts et panique ; ratent sous la pluie.'},
+      kiba:{n:'Cavalerie lourde',g:'Cav',d:'Lanciers cuirassés. Charge puissante, surtout de flanc ou de dos.'},taisho:{n:'Khan',g:'Khn',d:'Le Khan et sa garde. Aura de 220 pas, cri de ralliement et inspiration ; s’il tombe, l’armée vacille.'}},
     mod:{yari:{hp:85,spd:40},samu:{hp:110,mel:12},yumi:{mount:'horse',spd:82,rng:300,arr:6,ammo:30,moveShoot:true,cols:6,rows:2,sp:12.5,r:36},teppo:{rng:200,gun:18,reload:3.5,ammo:10},kiba:{hp:90,chg:28}}},
   rome:{n:'Rome',era:'rome',castle:'rome',flag:'rome',seal:'SPQR',
     units:{yari:{n:'Triarii',g:'Tri',d:'Vétérans à la lance et au scutum. Solides ; brisent les charges, ×2 contre la cavalerie.'},samu:{n:'Légionnaires',g:'Lég',d:'Glaive et grand bouclier. Frappent fort ; le scutum protège des projectiles (×0,6).'},
@@ -1007,7 +1174,7 @@ const CAMPS={
   labels:[[560,40,'Mer du Japon'],[650,590,'Océan Pacifique']],
   sides:{oda:{me:'Ton clan',fac:'japon',own:['oda'],start:'owari',army:['taisho','yari','yari','yumi','kiba'],final:'yamashiro',war:['saito'],allies:[],log:'Ton clan prend les armes en Owari.',hint:'Prends Kyōto (Yamashiro) pour devenir Shogun.',wt:'Tu es Shogun',win:'Kyōto est à toi : le Mikado te nomme Shogun !'}}},
  kamikaze:{title:'Le vent divin',era:'Kyūshū, 1274',y0:1274,cur:'taels',blurb:'Les invasions mongoles du Japon : la flotte de Kubilai Khan contre les samouraïs de Kyūshū.',
-  clans:{yuan:{n:'l’Empire Yuan',c:'#5a6e3a',fac:'mongols',k:'元'},so:{n:'le clan Sō',c:'#3c6e86',fac:'japon',k:'宗'},shoni:{n:'le clan Shōni',c:'#a32a20',fac:'japon',k:'少'},matsura:{n:'le clan Matsura',c:'#2a7a70',fac:'japon',k:'松'},otomo:{n:'le clan Ōtomo',c:'#8a5a2a',fac:'japon',k:'大'},kikuchi:{n:'le clan Kikuchi',c:'#6a4a8a',fac:'japon',k:'菊'},shimazu:{n:'le clan Shimazu',c:'#b8902a',fac:'japon',k:'島'},hojo:{n:'le shogunat de Kamakura',c:'#7a6aa0',fac:'japon',k:'北'}},
+  clans:{yuan:{n:'l’Empire Yuan',c:'#5a6e3a',fac:'mongols'},so:{n:'le clan Sō',c:'#3c6e86',fac:'japon',k:'宗'},shoni:{n:'le clan Shōni',c:'#a32a20',fac:'japon',k:'少'},matsura:{n:'le clan Matsura',c:'#2a7a70',fac:'japon',k:'松'},otomo:{n:'le clan Ōtomo',c:'#8a5a2a',fac:'japon',k:'大'},kikuchi:{n:'le clan Kikuchi',c:'#6a4a8a',fac:'japon',k:'菊'},shimazu:{n:'le clan Shimazu',c:'#b8902a',fac:'japon',k:'島'},hojo:{n:'le shogunat de Kamakura',c:'#7a6aa0',fac:'japon',k:'北'}},
   prov:{goryeo:{n:'Happo',x:180,y:95,k:'plaine',lvl:3,clan:'yuan',adj:['tsushima']},tsushima:{n:'Tsushima',x:300,y:228,k:'montagne',lvl:1,clan:'so',adj:['goryeo','iki']},iki:{n:'Iki',x:362,y:318,k:'plaine',lvl:1,clan:'so',adj:['tsushima','hakata','hizen']},hakata:{n:'Hakata',x:455,y:398,k:'riviere',lvl:2,clan:'shoni',adj:['iki','dazaifu','hizen','nagato']},dazaifu:{n:'Dazaifu',x:520,y:455,k:'vallee',lvl:4,clan:'shoni',adj:['hakata','bungo','higo']},hizen:{n:'Hizen',x:360,y:470,k:'montagne',lvl:1,clan:'matsura',adj:['iki','hakata','higo']},bungo:{n:'Bungo',x:615,y:460,k:'riviere',lvl:2,clan:'otomo',adj:['dazaifu','higo','nagato']},higo:{n:'Higo',x:465,y:545,k:'montagne',lvl:2,clan:'kikuchi',adj:['dazaifu','hizen','bungo','satsuma']},satsuma:{n:'Satsuma',x:440,y:590,k:'plaine',lvl:3,clan:'shimazu',adj:['higo']},nagato:{n:'Nagato',x:665,y:330,k:'vallee',lvl:3,clan:'hojo',adj:['hakata','bungo','aki']},aki:{n:'Aki',x:840,y:290,k:'plaine',lvl:4,clan:'hojo',adj:['nagato']}},
   map:`<path d="M0,0 L340,0 C330,40 310,80 290,110 C265,140 235,152 205,162 C175,172 150,190 120,182 C90,172 60,152 30,142 L0,138 Z" class="land"/><ellipse cx="300" cy="228" rx="16" ry="44" transform="rotate(20 300 228)" class="land"/><ellipse cx="362" cy="318" rx="20" ry="15" class="land"/><path d="M380,380 C430,360 500,350 560,368 C605,382 640,380 665,412 C690,455 668,505 646,545 C622,585 585,620 545,640 L360,640 C330,600 300,560 292,520 C282,480 300,440 330,420 C350,406 362,392 380,380 Z" class="land"/><path d="M610,335 C660,300 710,262 790,242 C870,222 945,202 1000,192 L1000,410 C940,398 880,385 820,368 C760,352 700,356 652,350 C628,346 612,342 610,335 Z" class="land"/>`,
   labels:[[440,250,'Détroit de Tsushima'],[760,520,'Mer intérieure'],[40,330,'Mer Jaune']],
@@ -1215,12 +1382,13 @@ const SPOT={camp:`<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" 
 const mcard=(a,t,d)=>`<button class="mc" data-a="${a}"><span class="il" aria-hidden="true">${SPOT[a]}</span><span class="tx"><b>${t}</b><span>${d}</span></span></button>`;
 const BYSC=[`<path d="M-91 560L29 340L159 560Z" fill="#2E5E45" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/><path d="M29 340L-1 410M29 340L47 430" stroke="#E8F0E0" stroke-width="3" fill="none"/><path d="M9 560L129 280L259 560Z" fill="#3F7A5A" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/><path d="M129 280L99 350M129 280L147 370" stroke="#E8F0E0" stroke-width="3" fill="none"/><path d="M94 560L214 370L344 560Z" fill="#4F8A66" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/><path d="M214 370L184 440M214 370L232 460" stroke="#E8F0E0" stroke-width="3" fill="none"/><rect x="104" y="520" width="92" height="40" fill="#F3EEE2" stroke="#1B1A17" stroke-width="3"/><path d="M88 520L150 490L212 520Z" fill="#1B1A17"/><rect x="120" y="460" width="60" height="32" fill="#F3EEE2" stroke="#1B1A17" stroke-width="3"/><path d="M106 460L150 432L194 460Z" fill="#1B1A17"/><path d="M138 432h24" stroke="#C2362B" stroke-width="4"/><path d="M60 560h180v20H60z" fill="#9A8F7A" stroke="#1B1A17" stroke-width="3"/><path d="M0 560h286v130H0z" fill="#6B8F4E" stroke="#1B1A17" stroke-width="3"/><rect x="-20" y="120" width="230" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="46" cy="124" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="144" cy="124" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="-14" y="126" width="218" height="26" rx="14.0" fill="url(#eb-gl)"/><rect x="90" y="250" width="200" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="148" cy="254" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="232" cy="254" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="96" y="256" width="188" height="26" rx="14.0" fill="url(#eb-gl)"/>`,`<path d="M0 520h286v170H0z" fill="#8FA65A" stroke="#1B1A17" stroke-width="3"/><path d="M20 390v120" stroke="#1B1A17" stroke-width="3"/><path d="M22 396h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="29" cy="412" r="4" fill="#F3EEE2"/><path d="M42 390v120" stroke="#1B1A17" stroke-width="3"/><path d="M44 396h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="51" cy="412" r="4" fill="#F3EEE2"/><path d="M64 390v120" stroke="#1B1A17" stroke-width="3"/><path d="M66 396h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="73" cy="412" r="4" fill="#F3EEE2"/><path d="M86 390v120" stroke="#1B1A17" stroke-width="3"/><path d="M88 396h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="95" cy="412" r="4" fill="#F3EEE2"/><path d="M108 390v120" stroke="#1B1A17" stroke-width="3"/><path d="M110 396h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="117" cy="412" r="4" fill="#F3EEE2"/><path d="M170 370v120" stroke="#1B1A17" stroke-width="3"/><path d="M172 376h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="179" cy="392" r="4" fill="#F3EEE2"/><path d="M190 370v120" stroke="#1B1A17" stroke-width="3"/><path d="M192 376h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="199" cy="392" r="4" fill="#F3EEE2"/><path d="M210 370v120" stroke="#1B1A17" stroke-width="3"/><path d="M212 376h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="219" cy="392" r="4" fill="#F3EEE2"/><path d="M230 370v120" stroke="#1B1A17" stroke-width="3"/><path d="M232 376h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="239" cy="392" r="4" fill="#F3EEE2"/><path d="M250 370v120" stroke="#1B1A17" stroke-width="3"/><path d="M252 376h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="259" cy="392" r="4" fill="#F3EEE2"/><rect x="40" y="150" width="220" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="104" cy="154" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="196" cy="154" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="46" y="156" width="208" height="26" rx="14.0" fill="url(#eb-gl)"/><rect x="-30" y="300" width="150" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="16" cy="304" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="74" cy="304" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="-24" y="306" width="138" height="26" rx="14.0" fill="url(#eb-gl)"/>`,`<path d="M0 560C60 470 120 470 180 560Z" fill="#3F7A5A" stroke="#1B1A17" stroke-width="3"/><path d="M120 560C180 500 250 500 286 540V690H120Z" fill="#4F8A66" stroke="#1B1A17" stroke-width="3"/><rect x="0" y="560" width="286" height="130" fill="url(#eb-sg)" stroke="#1B1A17" stroke-width="3"/><path d="M78 410v120" stroke="#1B1A17" stroke-width="3"/><path d="M80 416h14v54h-14z" fill="#24407A" stroke="#1B1A17" stroke-width="2"/><circle cx="87" cy="432" r="4" fill="#F3EEE2"/><path d="M220 430v120" stroke="#1B1A17" stroke-width="3"/><path d="M222 436h14v54h-14z" fill="#C2362B" stroke="#1B1A17" stroke-width="2"/><circle cx="229" cy="452" r="4" fill="#F3EEE2"/><path d="M90 470C140 360 200 380 228 440" fill="none" stroke="#1B1A17" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><rect x="20" y="180" width="240" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="88" cy="184" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="192" cy="184" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="26" y="186" width="228" height="26" rx="14.0" fill="url(#eb-gl)"/>`,`<rect x="40" y="330" width="206" height="250" fill="url(#eb-wa)" stroke="#1B1A17" stroke-width="3"/><rect x="30" y="318" width="226" height="18" rx="9" fill="#5A3A22" stroke="#1B1A17" stroke-width="3"/><rect x="30" y="574" width="226" height="18" rx="9" fill="#5A3A22" stroke="#1B1A17" stroke-width="3"/><path d="M80 360v150" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/><path d="M110 360v120" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/><path d="M140 360v90" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/><path d="M170 360v150" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/><path d="M200 360v120" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/><rect x="196" y="500" width="30" height="30" fill="#C2362B"/><rect x="-10" y="170" width="200" height="34" rx="17.0" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="48" cy="174" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><circle cx="132" cy="174" r="15" fill="url(#eb-gl)" stroke="#8A6A2A" stroke-width="2"/><rect x="-4" y="176" width="188" height="26" rx="14.0" fill="url(#eb-gl)"/>`];
 const lastCamp=()=>{try{return JSON.parse(localStorage.getItem('eb-last')||'null')}catch(_){return null}};
-function bpanel(i,a,k,t,d,pr){return`<button class="bp${pr?' pr':''}" data-a="${a}"><svg viewBox="0 0 286 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 -96)">${BYSC[i]}</g></svg><span class="slip"><span class="k">${k}</span><span><b>${t}</b><small>${d}</small></span></span></button>`}
+const EMB={camp:'<path d="M14 40V18h4v-5h4v5h4v-5h4v5h4v22z"/><path d="M21 40v-6a3 3 0 0 1 6 0v6M11 40h26"/>',quick:'<path d="M11 37 37 11M37 37 11 11M12 30l6 6M36 30l-6 6"/><circle cx="9" cy="39" r="1.6"/><circle cx="39" cy="39" r="1.6"/>',online:'<path d="M13 41V9M13 11h12l-3 5 3 5H13M35 41V9M35 11H23l3 5-3 5h12"/>',help:'<path d="M24 15c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V13c-4-1-10-1-14 2zM24 15v24"/>'};
+function bpanel(i,a,k,t,d,pr){return`<button class="bp${pr?' pr':''}" data-a="${a}" style="--i:${i}"><span class="bn-in"><svg class="emb" viewBox="0 0 48 48" aria-hidden="true">${EMB[a]||''}</svg><b>${t}</b><small>${d}</small></span></button>`}
 function mainMenu(){const lc=lastCamp(),lcOk=lc&&CAMPS[lc.cid]&&CAMPS[lc.cid].sides[lc.sid]&&hasSave(lc.cid,lc.sid);
-  showOv(`<div class="bytop"><div class="bytitle"><div class="seal">令</div><small>STRATÉGIE AU STYLET</small><h1>Ink &amp; Banners</h1><span>Sept armées · trois époques · un pinceau</span></div>
+  showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"><span>Sept armées · trois époques · une plume</span></div>
   <div class="byact">${inGame()?'<button class="go" data-a="resume">Reprendre la bataille</button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit">Abandonner la bataille</button>':''}${!inGame()&&lcOk?`<button class="go" data-a="campgo" data-cid="${lc.cid}" data-sid="${lc.sid}">Reprendre : ${esc(CAMPS[lc.cid].title)}</button>`:''}</div></div>
-  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Cinq guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'Depuis le lien Claude seulement')}${bpanel(3,'help','巻','Règles','Ordres, moral, sièges')}</div>
-  <div class="byfoot"><div class="qrow"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div></div>`,'byobu')}
+  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Cinq guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'Depuis le lien Claude seulement')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
+  `,'byobu')}
 function mainMenuOld(){showOv(`<div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Mène ton armée à la guerre : campagne au tour par tour, batailles en temps réel avec pause, ordres tracés au pinceau. Sept armées de trois époques : samouraïs et Mongols, Rome, Gaulois et Carthage, chevaliers et Vikings.</p>
   <div class="menu">${inGame()?'<button class="go" data-a="resume"><b>Reprendre la bataille</b></button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit"><b>Abandonner la bataille</b><span>Compte comme une défaite.</span></button>':''}
   ${mcard('camp','Campagnes','Cinq guerres de l’histoire : Kyōto, les invasions mongoles, César en Gaule, Hannibal, le siège de Paris.')}
@@ -1263,7 +1431,8 @@ function onlineMenu(msg){showOv(`<h1>En ligne</h1>${msg?`<p><b>${msg}</b></p>`:'
   <h2>Rejoindre une partie</h2><input id="code" maxlength="4" placeholder="code" autocomplete="off" aria-label="Code de la partie"><div class="row"><button class="go" data-a="join">Rejoindre</button></div>
   <div class="row"><button data-a="main">Retour</button></div>`,'setup')}
 function passDevice(side){showOv(`<div class="seal">${side?'朱':'藍'}</div><h1>Au clan ${side?'Vermillon':'Indigo'}</h1><p>${side?'Passe l’iPad au joueur Vermillon sans regarder ses ordres.':'Le tour est fini. Le joueur Indigo reprend la main.'}</p><div class="row"><button class="go" data-a="ready">Je suis prêt</button></div>`)}
-function help(){showOv(`<div class="seal">令</div><h1>Règles</h1>
+function help(){showOv(`<div class="seal">令</div><h1>Règles &amp; paramètres</h1>
+  <h2>Paramètres</h2><div class="qrow setq"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" data-r="help" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" data-r="help" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div><p class="setq-n">« Simple » rend les batailles plus fluides sur les iPad anciens. Le jeu passe seul en « Simple » s’il ralentit.</p>
   <h2>Bataille en temps réel</h2><ol><li>La bataille commence en pause : place tes troupes, puis touche « Commencer la bataille ». « Pause » fige tout à tout moment.</li><li>Trace un chemin au stylet depuis un régiment ; finis sur un ennemi pour l’attaquer, ou touche ton régiment puis l’ennemi. Double-tape pour annuler.</li><li>La barre du bas montre tous tes régiments : touche une carte pour le choisir, deux fois pour y centrer la caméra.</li><li>Caméra : un doigt pour déplacer, deux doigts pour zoomer, tourner et incliner.</li></ol>
   <h2>Ordres de régiment</h2><ul><li>Formations : Ligne ; Colonne (plus rapide, vulnérable sur les flancs) ; Carré (lent, insensible aux flancs, brise les charges) ; Dispersé (tireurs : moins touchés par les tirs, fragiles au contact).</li><li>Tenir la position : le régiment reste sur place sans poursuivre. Courir : +40 % de vitesse, fatigue triple.</li><li>Fatigue (troisième barre de la fiche) : au-delà de 60, plus lent et moins fort. Munitions limitées pour les tireurs (archers, arquebusiers, frondeurs…).</li><li>Général : Cri de ralliement (rallie les régiments en déroute autour de lui) et Inspiration (aura élargie, +20 % au combat pendant 20 s).</li></ul>
   ${[0,1].filter(sd=>sd===0||facOf[1]!==facOf[0]).map(sd=>`<h2>${sd?'Armée adverse':'Ton armée'} : ${FACTIONS[facOf[sd]].n}</h2><div class="unitrow">${Object.entries(TYs[sd]).map(([t,y])=>`<div>${pimg(t,sd)}<b>${isKanji(y.g)?y.g+' ':''}${y.n}</b><span>${y.d}</span></div>`).join('')}</div>`).join('')}
@@ -1295,7 +1464,7 @@ $('#ovBox').addEventListener('click',e=>{
   else if(a==='join'){const c=($('#code').value||'').toLowerCase().replace(/[^a-z]/g,'');if(c.length!==4){onlineMenu('Le code fait 4 lettres.');return}onlineOpen(false,c)}
   else if(a==='ready'){closeOv();cam.yaw=planSide?Math.PI:0;cam.ty=planSide?440:560;viewSide=planSide;ovDirty=true;hud()}
   else if(a==='help')help();
-  else if(a==='qhi'||a==='qlo'){setQ(a==='qhi'?'hi':'lo');fpsAcc=fpsN=0;mainMenu()}
+  else if(a==='qhi'||a==='qlo'){setQ(a==='qhi'?'hi':'lo');fpsAcc=fpsN=0;b.dataset.r==='help'?help():mainMenu()}
 });
 
 /* ---------- bandeau, barre des régiments, fiche ---------- */
@@ -1557,7 +1726,7 @@ function frame(now){
     updCam();shake*=Math.exp(-dt*7);if(shake>.05){camera.position.x+=(R()-.5)*shake*10;camera.position.y+=(R()-.5)*shake*6}
     if(TER){computeVis();drawSoldiers();drawCastleFx();drawArrows(dt);drawFx(dt);if(ovDirty)paintOverlay()}
     U_T.value=T;renderFrame();drawFloats(dt);placeCard();
-    if(Q==='hi'&&(flow==='rt'?started&&!paused&&!ended:phase==='run')&&!ovOn&&!window.EBnoAuto){fpsAcc+=rawDt;fpsN++;if(fpsAcc>4){if(fpsN/fpsAcc<24)setQ('lo','Graphismes passés en mode simple pour garder le jeu fluide (réglable dans le Menu).');fpsAcc=0;fpsN=0}}
+    if(Q==='hi'&&(flow==='rt'?started&&!paused&&!ended:phase==='run')&&!ovOn&&!window.EBnoAuto){fpsAcc+=rawDt;fpsN++;if(fpsAcc>4){if(fpsN/fpsAcc<24)setQ('lo','Graphismes passés en mode simple pour garder le jeu fluide (réglable dans Menu › Règles & paramètres).');fpsAcc=0;fpsN=0}}
   }catch(err){console.error(err)}
   requestAnimationFrame(frame);
 }
