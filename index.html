@@ -643,11 +643,17 @@ const GEO={
   horse:()=>new THREE.CapsuleGeometry(2.5,7.8,4,8).rotateZ(Math.PI/2).scale(1,1,.84),
   neck:()=>new THREE.CylinderGeometry(1.05,1.6,6,7).scale(1,1,.8),
   hhead:()=>mg([[new THREE.CylinderGeometry(.85,1.3,5.6,7).rotateZ(Math.PI/2).scale(1,1,.85)],[new THREE.ConeGeometry(.4,1.2,4),off(-2.2,1.4,.6)],[new THREE.ConeGeometry(.4,1.2,4),off(-2.2,1.4,-.6)]]),
+  eyes:()=>mg([[new THREE.BoxGeometry(.2,.3,.32).translate(1.45,.1,.5)],[new THREE.BoxGeometry(.2,.3,.32).translate(1.45,.1,-.5)],[new THREE.BoxGeometry(.15,.12,.5).translate(1.5,.42,.5)],[new THREE.BoxGeometry(.15,.12,.5).translate(1.5,.42,-.5)]]),
+  beard:()=>mg([[new THREE.BoxGeometry(.9,1.2,1.6),off(1.05,-.85,0,0,0,.15)],[new THREE.BoxGeometry(.35,.3,1.5),off(1.55,-.35,0)]]),
+  belt:()=>new THREE.CylinderGeometry(1.74,1.74,.5,10).scale(1,1,.84),
+  bands:()=>mg([[new THREE.CylinderGeometry(1.72,1.72,.26,10,1,true),off(0,-.5,0)],[new THREE.CylinderGeometry(1.95,1.95,.26,10,1,true),off(0,.5,0)],[new THREE.CylinderGeometry(2.27,2.27,.26,10,1,true),off(0,1.45,0)]]).scale(1,1,.85),
+  mane:()=>new THREE.BoxGeometry(.7,5.6,.8),
+  saddle:()=>mg([[new THREE.BoxGeometry(3.8,.8,5.2)],[new THREE.BoxGeometry(.8,1.2,3.6).translate(1.6,.6,0)]]),
   hleg:()=>mg([[new THREE.CylinderGeometry(.6,.45,6.2,6).translate(0,-3.1,0)],[new THREE.CylinderGeometry(.62,.72,.6,6).translate(0,-6.3,0)]])};
 function buildUnitsMeshes(){
   const ds={side:THREE.DoubleSide},W=()=>lam('#ffffff');
   const U2=(k,geo,def,cap,shadow=true,o)=>{M[k]=IM(geo,o?lam('#ffffff',o):W(),cap,shadow);M[k].userData.def=def};
-  U2('leg',GEO.leg(),'#24201c',1500);U2('arm',GEO.arm(),'#ffffff',1500);U2('skirt',GEO.skirt(),'#ffffff',760,true,ds);U2('kabutoJ',GEO.kabutoJ(),'#1f1c19',300,true,ds);U2('galea',GEO.galea(),'#8e9398',300,true,ds);U2('bomb',new THREE.SphereGeometry(1.6,8,6),'#2a2622',140);
+  U2('leg',GEO.leg(),'#24201c',1500);U2('arm',GEO.arm(),'#ffffff',1500);U2('skirt',GEO.skirt(),'#ffffff',760,true,ds);U2('kabutoJ',GEO.kabutoJ(),'#1f1c19',300,true,ds);U2('galea',GEO.galea(),'#8e9398',300,true,ds);U2('bomb',new THREE.SphereGeometry(1.6,8,6),'#2a2622',140);U2('eyes',GEO.eyes(),'#1b1a17',760,false);U2('beard',GEO.beard(),'#8a5a2a',400);U2('belt',GEO.belt(),'#2a2622',760);U2('bands',GEO.bands(),'#1b1a17',400,false,ds);U2('mane',GEO.mane(),'#1f1712',140);U2('saddle',GEO.saddle(),'#2a2622',140);
   U2('torso',GEO.torso(),'#ffffff',760);U2('sode',GEO.sode(),'#ffffff',760);
   U2('head',GEO.head(),'#d9b38c',760);U2('jinga',new THREE.ConeGeometry(4,1.9,10),'#2a2622',560);
   U2('kabuto',new THREE.SphereGeometry(2,12,7,0,Math.PI*2,0,Math.PI*.6),'#1f1c19',560);U2('brim',new THREE.CylinderGeometry(3.3,3.6,.7,8),'#1b1a17',400);
@@ -657,7 +663,7 @@ function buildUnitsMeshes(){
   U2('bow',new THREE.TorusGeometry(5.4,.32,4,12,Math.PI*1.1).rotateZ(-.55*Math.PI),'#5a3a1a',200);
   U2('gun',new THREE.BoxGeometry(11,.7,.7),'#2b2018',140);U2('katana',new THREE.BoxGeometry(7.5,.35,.6).translate(3.75,0,0),'#cfd2d6',300);
   U2('crest',new THREE.BoxGeometry(.35,2.6,3.6),'#d8a530',260,false);
-  U2('scutum',GEO.scutum(),'#ffffff',300,true,ds);U2('kite',new THREE.CylinderGeometry(2.6,.6,7.8,3,1).rotateY(Math.PI/6).scale(.35,1,1),'#ffffff',300);U2('parma',new THREE.CylinderGeometry(2.8,2.8,.5,14).rotateZ(Math.PI/2),'#ffffff',260);
+  U2('scutum',GEO.scutum(),'#ffffff',300,true,ds);U2('kite',new THREE.CylinderGeometry(2.6,.6,7.8,3,1).rotateY(Math.PI/6).scale(.35,1,1),'#ffffff',300);U2('parma',mg([[new THREE.CylinderGeometry(2.8,2.8,.5,16).rotateZ(Math.PI/2)],[new THREE.SphereGeometry(.65,8,5).translate(.3,0,0)]]),'#ffffff',260);
   U2('cape',new THREE.CylinderGeometry(2.4,3.1,6.5,8,1,true,Math.PI*1.2,Math.PI*.6).translate(1.9,0,0),'#ffffff',160,true,ds);U2('capa',new THREE.CylinderGeometry(2.9,3.3,4.4,14,1,true).scale(2.25,1,1),'#ffffff',140,true,ds);
   U2('ebody',new THREE.CapsuleGeometry(4.6,8,4,10).rotateZ(Math.PI/2).scale(1,1.05,.95),'#86817b',60);U2('ehead',new THREE.SphereGeometry(3.8,10,8).scale(.85,1,.9),'#86817b',60);U2('etrunk',mg([[new THREE.CylinderGeometry(1.1,.75,5,7).translate(0,1.8,0)],[new THREE.CylinderGeometry(.75,.55,4.6,7),off(.7,-2.3,0,0,0,.35)]]),'#86817b',60);U2('etusk',new THREE.ConeGeometry(.5,5,6).rotateZ(-Math.PI/2),'#efe8d8',120,false);U2('ear',new THREE.CylinderGeometry(3,3,.5,12).rotateZ(Math.PI/2).scale(1,1.1,.9),'#7a756f',120);U2('eleg',new THREE.CylinderGeometry(1.75,1.55,10.5,8).translate(0,-5.25,0),'#7a756f',240);U2('howdah',new THREE.BoxGeometry(10,5,8),'#ffffff',60);U2('axeh',new THREE.BoxGeometry(2,3.2,.35),'#c8ccd0',300,false);
   U2('horse',GEO.horse(),'#4a3526',140);U2('neck',GEO.neck(),'#4a3526',140);U2('hhead',GEO.hhead(),'#4a3526',140);U2('hleg',GEO.hleg(),'#3a281c',560);U2('tail',new THREE.BoxGeometry(.7,4.4,.7),'#1f1712',140);
@@ -665,22 +671,25 @@ function buildUnitsMeshes(){
   for(const k in DEAD)DEAD[k].receiveShadow=true;
 }
 /* silhouettes par époque */
-function buildParts(fac){
+const POSE={yari:[1.0,.95],yumi:[1.0,1.45],teppo:[1.25,1.2]};
+function buildParts(fac){const P=buildParts0(fac);for(const t in POSE)if(P[t])P[t]=P[t].map(p=>p[1]==='arm'?[p[0],p[1],Object.assign({},p[2],{a:p[2].w?POSE[t][0]:POSE[t][1]}),p[3]]:p);return P}
+function buildParts0(fac){
   const S=(k,o,c)=>[k,'s',o,c];
   const legs=[['leg','leg',{x:0,y:4.4,z:1,ph:0}],['leg','leg',{x:0,y:4.4,z:-1,ph:Math.PI}]];
   const spear=(x,y,tilt,k=1)=>[['spear','thrust',off(x+4.5*k,y+tilt*4.5*(k-1),2.4,0,0,tilt,[k,1,1])],['tip','thrust',off(x+14.3*k,y+tilt*9.8*k,2.4,0,0,tilt)]];
   const RY=(dy)=>(list)=>list.filter(p=>p[0]!=='leg').map(([k,kind,o,c])=>[k,kind,kind==='s'||kind==='thrust'||kind==='recoil'?new THREE.Matrix4().makeTranslation(-1,dy,0).multiply(o):Object.assign({},o,{x:o.x-1,y:o.y+dy}),c]);
   const rider=RY(7.2),crew=RY(13.4);
-  const horse=(capa)=>[S('horse',off(0,9.3,0)),S('neck',off(6.2,11.6,0,0,0,-.55)),S('hhead',off(8.4,13.6,0,0,0,.45)),S('tail',off(-6.8,9.6,0,0,0,-.6)),['hleg','hleg',{x:4.6,y:7,z:1.7,ph:0}],['hleg','hleg',{x:4.6,y:7,z:-1.7,ph:Math.PI}],['hleg','hleg',{x:-4.6,y:7,z:1.7,ph:Math.PI}],['hleg','hleg',{x:-4.6,y:7,z:-1.7,ph:0}],...(capa?[S('capa',off(0,8.8,0),'side')]:[])];
+  const horse=(capa)=>[S('horse',off(0,9.3,0)),S('neck',off(6.2,11.6,0,0,0,-.55)),S('mane',off(5.35,12.5,0,0,0,-.55)),S('saddle',off(-.6,12,0)),S('hhead',off(8.4,13.6,0,0,0,.45)),S('tail',off(-6.8,9.6,0,0,0,-.6)),['hleg','hleg',{x:4.6,y:7,z:1.7,ph:0}],['hleg','hleg',{x:4.6,y:7,z:-1.7,ph:Math.PI}],['hleg','hleg',{x:-4.6,y:7,z:1.7,ph:Math.PI}],['hleg','hleg',{x:-4.6,y:7,z:-1.7,ph:0}],...(capa?[S('capa',off(0,8.8,0),'side')]:[])];
   const ele=[S('ebody',off(0,15,0)),S('ehead',off(9.2,16.5,0)),S('etrunk',off(12.6,11.8,0,0,0,.18)),S('etusk',off(12.4,13,2,0,0,-.35)),S('etusk',off(12.4,13,-2,0,0,-.35)),S('ear',off(8,17,3.7,0,.35,0)),S('ear',off(8,17,-3.7,0,-.35,0)),S('tail',off(-8.4,14,0,0,0,-.4)),['eleg','hleg',{x:5.2,y:10.5,z:2.6,ph:0}],['eleg','hleg',{x:5.2,y:10.5,z:-2.6,ph:Math.PI}],['eleg','hleg',{x:-5.2,y:10.5,z:2.6,ph:Math.PI}],['eleg','hleg',{x:-5.2,y:10.5,z:-2.6,ph:0}],S('howdah',off(-1,21.5,0),'side')];
   const sword=(x,y,k=1)=>['katana','swing',{x,y,z:2.4,base:.9,s:k}];
   const axe=(x,y)=>[['katana','swing',{x,y,z:2.4,base:1.1,c:'wood'},'wood'],['axeh','swing',{x,y,z:2.4,base:1.1,dx:7}]];
   const arms=(s)=>[['arm','arm',{x:.2,y:8.9,z:2.9,a:1.05,ph:0,w:1},s],['arm','arm',{x:.2,y:8.9,z:-2.9,a:.55,ph:1,w:0},s]];
-  const body=(t,s,extra=[])=>[...legs,S('skirt',off(0,4.55,0),s),S('torso',off(0,6.7,0),t),...arms(s),S('sode',off(0,8.6,0),s),S('head',off(0,10.3,0)),...extra];
+  const face=[S('head',off(0,10.3,0)),S('eyes',off(0,10.3,0))],beard=S('beard',off(0,10.3,0),'hair'),bands=(c='dark')=>S('bands',off(0,6.7,0),c);
+  const body=(t,s,extra=[])=>[...legs,S('skirt',off(0,4.55,0),s),S('torso',off(0,6.7,0),t),S('belt',off(0,4.75,0)),...arms(s),S('sode',off(0,8.6,0),s),...face,...extra];
   if(fac==='rome'){
     const galea=[S('galea',off(0,10.7,0),'metal'),S('crestT',off(0,12.5,0),'crest')];
-    return{yari:[...body('metal','side'),...galea,S('scutum',off(1.9,6.6,-2.6),'side'),...spear(0,7.8,.1)],
-      samu:[...body('metal','side'),...galea,S('scutum',off(1.9,6.6,-2.6),'side'),sword(1.2,8.2)],
+    return{yari:[...body('metal','side'),bands(),...galea,S('scutum',off(1.9,6.6,-2.6),'side'),...spear(0,7.8,.1)],
+      samu:[...body('metal','side'),bands(),...galea,S('scutum',off(1.9,6.6,-2.6),'side'),sword(1.2,8.2)],
       yumi:[...body('side','side'),S('jinga',off(0,11.6,0,0,0,0,[.5,1.6,.5]),'metal'),S('bow',off(-.2,7.8,-2.6))],
       teppo:[...body('side','side'),S('kabuto',off(0,10.5,0),'pelt'),S('parma',off(1.6,6.8,-2.6),'side'),...spear(0,8.2,.2,.6)],
       kiba:[...horse(false),...rider([...body('metal','side'),...galea,S('parma',off(1.6,6.8,-2.6),'side')]),...spear(-1,14.6,.25)],
@@ -688,6 +697,7 @@ function buildParts(fac){
   }
   if(fac==='gaulois'){
     const hair=[S('kabuto',off(0,10.5,0,0,0,0,1.15),'hair')],oval=S('parma',off(1.7,6.8,-2.6,0,0,0,[1,1.55,.9]),'side');
+    hair.push(beard);
     return{yari:[...body('side','sode',hair),oval,...spear(0,7.8,.1)],
       samu:[...body('side','sode',hair),oval,sword(1.2,8.2,1.25)],
       yumi:[...body('side','sode',hair),S('bow',off(-.2,7.8,-2.6))],
@@ -714,7 +724,7 @@ function buildParts(fac){
       taisho:[...horse(true),...rider([...body('side','metal'),...great,S('crest',off(0,13,0),'gold'),S('cape',off(-2.1,7.4,0),'side'),S('kite',off(1.9,6.6,-2.6),'side')]),sword(.2,15.4)]};
   }
   if(fac==='vikings'){
-    const nasal=[S('jinga',off(0,11.4,0,0,0,0,[.55,1.9,.55]),'metal')],round=S('parma',off(1.6,6.8,-2.6,0,0,0,1.3),'side');
+    const nasal=[S('jinga',off(0,11.4,0,0,0,0,[.55,1.9,.55]),'metal'),beard],round=S('parma',off(1.6,6.8,-2.6,0,0,0,1.3),'side');
     return{yari:[...body('side','sode',nasal),round,...spear(0,7.8,.1)],
       samu:[...body('metal','side',nasal),...axe(1.2,8.2)],
       yumi:[...body('side','sode',[S('kabuto',off(0,10.5,0),'hair')]),S('bow',off(-.2,7.8,-2.6))],
@@ -731,10 +741,10 @@ function buildParts(fac){
       kiba:[...horse(false),...rider([...body('metal','side',spike)]),...spear(-1,14.6,.25)],
       taisho:[...horse(false),...rider([...body('gold','side',fur),S('crest',off(0,12.6,0),'gold'),S('cape',off(-2.1,7.4,0),'side')]),sword(.2,15.4)]};
   }
-  const footBase=[...legs,S('skirt',off(0,4.55,0),'ashi'),S('torso',off(0,6.7,0),'ashi'),...arms('sode'),S('sode',off(0,8.6,0),'sode'),S('head',off(0,10.3,0)),S('pole',off(-2.2,12.2,0)),S('flag',off(-2.3,14.4,0),'flag')];
+  const footBase=[...legs,S('skirt',off(0,4.55,0),'ashi'),S('torso',off(0,6.7,0),'ashi'),S('belt',off(0,4.75,0)),...arms('sode'),S('eyes',off(0,10.3,0)),S('sode',off(0,8.6,0),'sode'),S('head',off(0,10.3,0)),S('pole',off(-2.2,12.2,0)),S('flag',off(-2.3,14.4,0),'flag')];
   const jinga=[S('jinga',off(0,11.8,0))],kab=[S('kabutoJ',off(0,10.6,0)),S('crest',off(1.9,12,0,0,0,-.2),'gold')];
   return{yari:[...footBase,...jinga,...spear(0,7.6,.12)],
-    samu:[...footBase.map(p=>p[0]==='torso'?S('torso',off(0,6.7,0),'armor'):p[0]==='skirt'?S('skirt',off(0,4.55,0),'armor'):p[0]==='sode'?S('sode',off(0,8.6,0),'side'):p),...kab,sword(1.2,8.2)],
+    samu:[...footBase.map(p=>p[0]==='torso'?S('torso',off(0,6.7,0),'armor'):p[0]==='skirt'?S('skirt',off(0,4.55,0),'armor'):p[0]==='sode'?S('sode',off(0,8.6,0),'side'):p),bands('gold'),...kab,sword(1.2,8.2)],
     yumi:[...footBase,...jinga,S('bow',off(-.2,7.8,-2.6))],
     teppo:[...footBase,...jinga,['gun','recoil',off(4,8,1.8)]],
     kiba:[...horse(false),...rider([...footBase.map(p=>p[0]==='torso'?S('torso',off(0,6.7,0),'side'):p),...kab]),...spear(-1,14.6,.25)],
