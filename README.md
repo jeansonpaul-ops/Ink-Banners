@@ -1,8 +1,8 @@
-# Encre & Bannières
+# Ink & Banners
 
 Jeu de stratégie au stylet pour iPad : on trace les ordres de ses régiments sur une carte peinte, puis la bataille se joue en 3D.
 
-**Jouer :** https://jeansonpaul-ops.github.io/Encre-Bannieres/
+**Jouer :** https://jeansonpaul-ops.github.io/Ink-Banners/
 
 Sur iPad, ouvre le lien dans Safari, puis Partager → « Sur l'écran d'accueil » pour l'installer comme une appli. Il marche ensuite hors ligne.
 
