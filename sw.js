@@ -1,5 +1,5 @@
 /* Encre & Bannières : fonctionne hors ligne une fois installé */
-const CACHE='encre-v6';
+const CACHE='encre-v7';
 const FILES=['./assets/gold-leaf.jpg','./assets/fonts/yuji-syuku-latin-400-normal.woff2','./assets/fonts/yuji-syuku-latin-ext-400-normal.woff2',
   "./",
   "assets/brush.webp",
