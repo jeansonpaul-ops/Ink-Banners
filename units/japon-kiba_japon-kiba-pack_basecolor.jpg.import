@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbdcs2e4vlkob"
-path="res://.godot/imported/japon-kiba_japon-kiba_tripo_part_8_Clone_basecolor.jpg-e244fb5338ab567d94bb140d32effd79.ctex"
+uid="uid://b88mqhkdbyr3o"
+path="res://.godot/imported/japon-kiba_japon-kiba-pack_basecolor.jpg-688e5d4f21e41a3f6bbdb177bb4d2d27.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9685d253bea125149b6278177da88dd5"
+"md5": "6f995e8d3420ac7e2abc9cc66d6bfbb6"
 }
 
 [deps]
 
-source_file="res://units/japon-kiba_japon-kiba_tripo_part_8_Clone_basecolor.jpg"
-dest_files=["res://.godot/imported/japon-kiba_japon-kiba_tripo_part_8_Clone_basecolor.jpg-e244fb5338ab567d94bb140d32effd79.ctex"]
+source_file="res://units/japon-kiba_japon-kiba-pack_basecolor.jpg"
+dest_files=["res://.godot/imported/japon-kiba_japon-kiba-pack_basecolor.jpg-688e5d4f21e41a3f6bbdb177bb4d2d27.ctex"]
 
 [params]
 

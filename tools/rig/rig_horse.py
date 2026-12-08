@@ -18,7 +18,12 @@ cfg = json.load(open(CFG))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
+part = lambda o: int(o.name.split("_")[2].split(".")[0])
+for o in [o for o in bpy.data.objects if o.type == "MESH" and part(o) in cfg.get("delete_parts", [])]:
+    bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+FWD = cfg.get("fwd_axis", "x")          # axe dont le négatif pointe vers la tête du cheval
+FI = 0 if FWD == "x" else 1
 
 # --- appliquer les transformations, normaliser (hauteur 1, pieds 0, centré, tête vers -Y Blender = +Z glTF)
 for o in meshes:
@@ -27,17 +32,16 @@ for o in meshes:
     o.parent = None
 allv = np.concatenate([np.array([tuple(v.co) for v in o.data.vertices]) for o in meshes])
 mn, mx = allv.min(0), allv.max(0)
-H = mx[2] - mn[2]
+H = cfg.get("height", mx[2]) - mn[2]
 k = 1.0 / H
 cx, cy = (mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5
-ROT = Matrix.Rotation(math.radians(90), 4, "Z")   # -X -> -Y
+ROT = Matrix.Rotation(math.radians(90 if FWD == "x" else 0), 4, "Z")   # tête -> -Y
 NORM = ROT @ Matrix.Scale(k, 4) @ Matrix.Translation((-cx, -cy, -mn[2]))
 def T(p):
     return NORM @ Vector(p)
 for o in meshes:
     o.data.transform(NORM)
 
-part = lambda o: int(o.name.split("_")[2])
 
 # --- armature
 arm_data = bpy.data.armatures.new("Rig")
@@ -115,7 +119,7 @@ for o in meshes:
     else:
         # cavalier + accessoires : rigides sur la selle, sauf ce qui pend à la tête du cheval
         names = ["saddle", "head"]
-        orig_x = (np.linalg.inv(np.array(NORM)) @ np.c_[P, np.ones(len(P))].T).T[:, 0]
+        orig_x = (np.linalg.inv(np.array(NORM)) @ np.c_[P, np.ones(len(P))].T).T[:, FI]
         h = (orig_x < head_x).astype(float)
         if p not in c["head_parts"] and p not in c["rein_parts"]:
             h[:] = 0.0
