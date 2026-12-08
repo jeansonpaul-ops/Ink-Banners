@@ -52,7 +52,9 @@ var players: Array = []         # AnimationPlayer correspondant
 var cur_anim := PackedStringArray()
 var anim_names := {}            # "walk" -> nom réel dans le fichier
 var shoot_t := 0.0              # > 0 : la ligne joue l'anim de tir
-const MODEL_YAW := PI           # les modèles glTF regardent vers +Z
+const MODEL_YAW := PI
+# orientation propre à certains modèles Tripo (la cavalerie regarde vers -X)
+const MODEL_YAWS := {"kiba": -PI * 0.5}
 
 # rendu
 var root: Node3D
@@ -157,11 +159,23 @@ func _build_actors(scene: PackedScene) -> void:
 	cur_anim.resize(n)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = id * 131
+	var norm := Transform3D.IDENTITY
 	for i in n:
-		var a: Node3D = scene.instantiate()
+		var inner: Node3D = scene.instantiate()
+		var a := Node3D.new()
+		a.add_child(inner)
 		root.add_child(a)
-		var ap: AnimationPlayer = a.find_child("AnimationPlayer", true, false)
+		var ap: AnimationPlayer = inner.find_child("AnimationPlayer", true, false)
 		if i == 0:
+			norm = _normalise(inner) if ap == null else Transform3D(Basis(Vector3.UP, MODEL_YAW), Vector3.ZERO)
+		inner.transform = norm
+		if ap == null:
+			# modèle statique (cavalerie Tripo non riggée) : animation procédurale
+			actors.append(a)
+			players.append(null)
+			cur_anim[i] = ""
+			continue
+		if i == 0 or anim_names.is_empty():
 			for nm in ap.get_animation_list():
 				var base := String(nm).get_slice("_", 0).get_slice(".", 0)
 				anim_names[base] = nm
@@ -172,7 +186,36 @@ func _build_actors(scene: PackedScene) -> void:
 		cur_anim[i] = ""
 		_play(i, "idle", rng.randf() * 5.0)
 
+## Hauteur ramenée à 1, pieds à y=0, centré en XZ, avant du modèle tourné vers -Z.
+func _normalise(inner: Node3D) -> Transform3D:
+	var box := AABB()
+	var first := true
+	for mi in inner.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		var xf := _rel_xform(m, inner)
+		var b := xf * m.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first or box.size.y <= 0.0:
+		return Transform3D(Basis(Vector3.UP, MODEL_YAW), Vector3.ZERO)
+	var k := 1.0 / box.size.y
+	var c := box.get_center()
+	var yaw: float = MODEL_YAWS.get(t, MODEL_YAW)
+	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * k)
+	return Transform3D(basis, basis * Vector3(-c.x, -box.position.y, -c.z))
+
+func _rel_xform(n: Node3D, top: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != top:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
 func _play(i: int, what: String, seek := -1.0, spd_scale := 1.0) -> void:
+	if players[i] == null:
+		return
 	if cur_anim[i] == what or not anim_names.has(what):
 		return
 	cur_anim[i] = what
@@ -359,7 +402,19 @@ func update_visuals(dt: float, t_now: float) -> void:
 			tilt = sin(t_now * 5.0 + sphase[i]) * 0.12
 		if anim_mode:
 			var a: Node3D = actors[i]
-			a.transform = Transform3D(Basis(Vector3.UP, _yaw(sdir[i]) + MODEL_YAW).scaled(Vector3.ONE * fig_h), w)
+			if players[i] == null:
+				var gal := moving or dl > sp * 0.4
+				var ph := t_now * (9.5 if gal else 1.3) + sphase[i]
+				var by := (absf(sin(ph)) * 0.07 if gal else sin(ph) * 0.006) * fig_h
+				var pitch := (sin(ph * 2.0) * 0.06 if gal else 0.0)
+				if state == "melee" and slot < cols * 2:
+					pitch = sin(t_now * 4.0 + sphase[i]) * 0.12
+				var bs := Basis(Vector3.UP, _yaw(sdir[i])) * Basis(Vector3.RIGHT, pitch)
+				a.transform = Transform3D(bs.scaled(Vector3.ONE * fig_h), w + Vector3(0, by, 0))
+				slot += 1
+				k += 1
+				continue
+			a.transform = Transform3D(Basis(Vector3.UP, _yaw(sdir[i])).scaled(Vector3.ONE * fig_h), w)
 			if state == "melee" and slot < cols * 2:
 				_play(i, "slash", sphase[i])
 			elif moving or dl > sp * 0.5:
@@ -410,6 +465,12 @@ func kill_one(front: bool, rng: RandomNumberGenerator) -> void:
 	alive -= 1
 	if anim_mode:
 		cur_anim[v] = ""
+		if players[v] == null:
+			var a: Node3D = actors[v]
+			var sf := 1.0 if rng.randf() < 0.5 else -1.0
+			var bd := Basis(Vector3.UP, _yaw(sdir[v])) * Basis(Vector3.FORWARD, sf * PI * 0.47)
+			a.transform = Transform3D(bd.scaled(Vector3.ONE * fig_h), terrain.world(spos[v]) + Vector3(0, 0.22 * fig_h, 0))
+			return
 		_play(v, "fall")
 		return
 	var w := terrain.world(spos[v])
