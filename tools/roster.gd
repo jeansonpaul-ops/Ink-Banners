@@ -6,9 +6,10 @@ const W := 2400
 const H := 1100
 
 # type, animation, instant (fraction), décalage de rotation
+const ERAS := {"japon": "Japon, époque Sengoku (vers 1560)", "mongols": "Empire mongol, XIIIe siècle"}
 const LINEUP := [
-	["yumi", "fire", 0.45, -0.5],
-	["teppo", "shoot", 0.4, 0.3],
+	["yumi", "fire|run", 0.45, -0.5],
+	["teppo", "shoot|pitch", 0.4, 0.3],
 	["yari", "idle", 0.2, 1.0],
 	["samu", "idle", 0.3, 0.2],
 	["taisho", "idle", 0.3, -0.45],
@@ -20,8 +21,12 @@ func _init() -> void:
 	var fac: String = args[0]
 	var out: String = args[1]
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
-	var types: Dictionary = data["types"]
 	var fdat: Dictionary = data["factions"][fac]
+	var types: Dictionary = {}
+	for k in data["types"]:
+		var st: Dictionary = data["types"][k].duplicate()
+		st.merge(fdat.get("mod", {}).get(k, {}), true)
+		types[k] = st
 
 	var vp := SubViewport.new()
 	vp.size = Vector2i(W, H)
@@ -107,11 +112,11 @@ func _init() -> void:
 		holder.scale = Vector3.ONE * fig_h * (1.0 / hh if hh < 0.95 else 1.0)
 		var ap: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
 		if ap:
-			var want: String = e[1]
 			var nm := ""
-			for a in ap.get_animation_list():
-				if String(a).begins_with(want):
-					nm = a
+			for want in String(e[1]).split("|"):
+				for a in ap.get_animation_list():
+					if nm == "" and String(a).begins_with(want):
+						nm = a
 			if nm == "":
 				for a in ap.get_animation_list():
 					if String(a).begins_with("idle"):
@@ -140,7 +145,7 @@ func _init() -> void:
 	sep.size = Vector2(2, 74)
 	layer.add_child(sep)
 	_label(layer, "%s — l'armée au complet" % fdat["n"], f_body, 50, Color(0.93, 0.88, 0.78), Vector2(560, 36))
-	_label(layer, "Japon, époque Sengoku (vers 1560) · modèles 3D animés du jeu", f_ital, 32, Color(0.68, 0.64, 0.58), Vector2(562, 96))
+	_label(layer, "%s · modèles 3D animés du jeu" % ERAS.get(fac, ""), f_ital, 32, Color(0.68, 0.64, 0.58), Vector2(562, 96))
 
 	await process_frame
 	await process_frame
@@ -149,7 +154,7 @@ func _init() -> void:
 		var p: Vector3 = a[1]
 		var st: Dictionary = types[t]
 		var sp := cam.unproject_position(p + Vector3(0, -0.15, 1.2 if st.has("mount") else 0.2))
-		var name_s: String = st["n"]
+		var name_s: String = fdat.get("units", {}).get(t, {}).get("n", st["n"])
 		var kan: String = st.get("g", "")
 		var n := int(st["cols"]) * int(st["rows"])
 		var cnt := 0

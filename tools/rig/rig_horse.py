@@ -18,7 +18,11 @@ cfg = json.load(open(CFG))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
-part = lambda o: int(o.name.split("_")[2].split(".")[0])
+def part(o):
+    try:
+        return int(o.name.split("_")[2].split(".")[0])
+    except (IndexError, ValueError):
+        return -1
 for o in [o for o in bpy.data.objects if o.type == "MESH" and part(o) in cfg.get("delete_parts", [])]:
     bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
