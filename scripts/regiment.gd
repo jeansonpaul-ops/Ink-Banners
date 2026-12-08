@@ -45,6 +45,14 @@ var sjit := PackedVector2Array()
 var alive := 0
 var dead_count := 0
 
+# figurines animées (modèles Tripo avec squelette), sinon figurines statiques en MultiMesh
+var anim_mode := false
+var actors: Array = []          # un Node3D par soldat
+var players: Array = []         # AnimationPlayer correspondant
+var cur_anim := PackedStringArray()
+var anim_names := {}            # "walk" -> nom réel dans le fichier
+const MODEL_YAW := PI           # les modèles glTF regardent vers +Z
+
 # rendu
 var root: Node3D
 var mm_hi: MultiMesh
@@ -105,6 +113,14 @@ func _build_visuals(parent: Node3D, mats: Dictionary, quality: int) -> void:
 	root.name = "R%d_%s_%s" % [id, fac, t]
 	parent.add_child(root)
 	var key := "%s-%s" % [fac, t]
+	var glb := "res://units/%s.glb" % key
+	if ResourceLoader.exists(glb):
+		_build_actors(load(glb))
+		_build_banner(mats)
+		_build_ring()
+		if t == "teppo":
+			_build_smoke()
+		return
 	var hi: Mesh = load("res://figs/%s.res" % key)
 	var lo: Mesh = load("res://figs/%s-lo.res" % key)
 	var mat: ShaderMaterial = mats["fig%d" % side]
@@ -134,6 +150,35 @@ func _build_visuals(parent: Node3D, mats: Dictionary, quality: int) -> void:
 	_build_ring()
 	if t == "teppo":
 		_build_smoke()
+
+func _build_actors(scene: PackedScene) -> void:
+	anim_mode = true
+	cur_anim.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id * 131
+	for i in n:
+		var a: Node3D = scene.instantiate()
+		root.add_child(a)
+		var ap: AnimationPlayer = a.find_child("AnimationPlayer", true, false)
+		if i == 0:
+			for nm in ap.get_animation_list():
+				var base := String(nm).get_slice("_", 0).get_slice(".", 0)
+				anim_names[base] = nm
+				if base in ["walk", "run", "idle", "slash"]:
+					ap.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+		actors.append(a)
+		players.append(ap)
+		cur_anim[i] = ""
+		_play(i, "idle", rng.randf() * 5.0)
+
+func _play(i: int, what: String, seek := -1.0, spd_scale := 1.0) -> void:
+	if cur_anim[i] == what or not anim_names.has(what):
+		return
+	cur_anim[i] = what
+	var ap: AnimationPlayer = players[i]
+	ap.play(anim_names[what], 0.25, spd_scale)
+	if seek >= 0.0:
+		ap.seek(fmod(seek, ap.current_animation_length), true)
 
 func _mm(mesh: Mesh, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
@@ -301,6 +346,18 @@ func update_visuals(dt: float, t_now: float) -> void:
 			tilt = sin(t_now * f + sphase[i]) * 0.05
 		elif state == "melee":
 			tilt = sin(t_now * 5.0 + sphase[i]) * 0.12
+		if anim_mode:
+			var a: Node3D = actors[i]
+			a.transform = Transform3D(Basis(Vector3.UP, _yaw(sdir[i]) + MODEL_YAW).scaled(Vector3.ONE * fig_h), w)
+			if state == "melee" and slot < cols * 2:
+				_play(i, "slash", sphase[i])
+			elif moving or dl > sp * 0.5:
+				_play(i, "run", sphase[i], clampf(maxf(speed_now, 20.0) / 34.0, 0.6, 1.4))
+			else:
+				_play(i, "idle", sphase[i] * 3.0)
+			slot += 1
+			k += 1
+			continue
 		var b := Basis(Vector3.UP, _yaw(sdir[i])) * Basis(Vector3.RIGHT, -absf(tilt) * 0.6) * Basis(Vector3.FORWARD, tilt * 0.5)
 		var xf := Transform3D(b.scaled(Vector3.ONE * fig_h), w + Vector3(0, bob, 0))
 		mm_hi.set_instance_transform(k, xf)
@@ -310,8 +367,9 @@ func update_visuals(dt: float, t_now: float) -> void:
 		mm_lo.set_instance_custom_data(k, tint)
 		slot += 1
 		k += 1
-	mm_hi.visible_instance_count = k
-	mm_lo.visible_instance_count = k
+	if not anim_mode:
+		mm_hi.visible_instance_count = k
+		mm_lo.visible_instance_count = k
 	hit_flash = maxf(0.0, hit_flash - dt * 3.0)
 	# bannière : au centre du deuxième rang
 	var bp := pos - Vector2(cos(ang), sin(ang)) * sp * 0.6
@@ -339,6 +397,10 @@ func kill_one(front: bool, rng: RandomNumberGenerator) -> void:
 	var v: int = cands[rng.randi() % cands.size()]
 	salive[v] = 0
 	alive -= 1
+	if anim_mode:
+		cur_anim[v] = ""
+		_play(v, "fall")
+		return
 	var w := terrain.world(spos[v])
 	var side_fall := 1.0 if rng.randf() < 0.5 else -1.0
 	var b := Basis(Vector3.UP, _yaw(sdir[v]) + rng.randf_range(-0.6, 0.6)) * Basis(Vector3.FORWARD, side_fall * PI * 0.48)

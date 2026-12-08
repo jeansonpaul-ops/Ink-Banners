@@ -450,6 +450,30 @@ func _autotest() -> void:
 		return
 	_start()
 	for i in 8: await get_tree().process_frame
+	if args.has("--closeup"):
+		var s: Regiment = battle.regs[2]
+		battle.ai_sides = [1]
+		battle.start_battle()
+		var foe: Regiment = null
+		for r in battle.regs:
+			if r.side == 1 and r.t == "samu": foe = r
+		battle.order_attack(s, foe)
+		var k := 0
+		var times := [1.5, 4.0]
+		var melee_shot := false
+		while battle.clock < 40.0 and k < 3:
+			await get_tree().process_frame
+			var tgt := battle.terrain.world(s.pos)
+			battle.cam.focus(tgt, 13.0)
+			battle.cam.pitch = deg_to_rad(16.0)
+			battle.cam.yaw = PI + 0.6
+			battle.cam.snap()
+			if k < 2 and battle.clock >= times[k]:
+				await _shot(out + "/close_%d.png" % k); k += 1
+			elif k == 2 and s.state == "melee" and s.contact_t > 2.0:
+				await _shot(out + "/close_melee.png"); k += 1
+		get_tree().quit()
+		return
 	if args.has("--input-test"):
 		await _input_test(out)
 		get_tree().quit()
