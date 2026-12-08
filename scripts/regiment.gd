@@ -54,7 +54,7 @@ var anim_names := {}            # "walk" -> nom réel dans le fichier
 var shoot_t := 0.0              # > 0 : la ligne joue l'anim de tir
 const MODEL_YAW := PI
 # orientation propre à certains modèles Tripo (la cavalerie regarde vers -X)
-const MODEL_YAWS := {"kiba": -PI * 0.5}
+const MODEL_YAWS := {}
 
 # rendu
 var root: Node3D
