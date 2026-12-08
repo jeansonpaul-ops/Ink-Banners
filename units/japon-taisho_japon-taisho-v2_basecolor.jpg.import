@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3u0x7u2aullo"
-path="res://.godot/imported/japon-taisho_japon-taisho_basecolor.jpg-eb3c1a79472f20d22a11a2f6d4979841.ctex"
+uid="uid://bnsmueruqsqvc"
+path="res://.godot/imported/japon-taisho_japon-taisho-v2_basecolor.jpg-a3589004760d7f19d4d8fed55a7fae14.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "411a265f9e2ce4e603a060918ec29c17"
+"md5": "7e3fa0b395587acb8017180335eb4174"
 }
 
 [deps]
 
-source_file="res://units/japon-taisho_japon-taisho_basecolor.jpg"
-dest_files=["res://.godot/imported/japon-taisho_japon-taisho_basecolor.jpg-eb3c1a79472f20d22a11a2f6d4979841.ctex"]
+source_file="res://units/japon-taisho_japon-taisho-v2_basecolor.jpg"
+dest_files=["res://.godot/imported/japon-taisho_japon-taisho-v2_basecolor.jpg-a3589004760d7f19d4d8fed55a7fae14.ctex"]
 
 [params]
 

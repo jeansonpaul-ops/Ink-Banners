@@ -167,7 +167,13 @@ func _build_actors(scene: PackedScene) -> void:
 		root.add_child(a)
 		var ap: AnimationPlayer = inner.find_child("AnimationPlayer", true, false)
 		if i == 0:
-			norm = _normalise(inner) if ap == null else Transform3D(Basis(Vector3.UP, MODEL_YAW), Vector3.ZERO)
+			if ap == null:
+				norm = _normalise(inner)
+			else:
+				# Tripo ramène la plus grande dimension à 1 : une longue lance rapetisse le soldat
+				var hh := model_height(inner)
+				var ks := 1.0 / hh if hh < 0.95 else 1.0
+				norm = Transform3D(Basis(Vector3.UP, MODEL_YAW).scaled(Vector3.ONE * ks), Vector3.ZERO)
 		inner.transform = norm
 		if ap == null:
 			# modèle statique (cavalerie Tripo non riggée) : animation procédurale
@@ -204,7 +210,17 @@ func _normalise(inner: Node3D) -> Transform3D:
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * k)
 	return Transform3D(basis, basis * Vector3(-c.x, -box.position.y, -c.z))
 
-func _rel_xform(n: Node3D, top: Node3D) -> Transform3D:
+static func model_height(inner: Node3D) -> float:
+	var top := 0.0
+	var bot := 1e9
+	for mi in inner.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		var b := _rel_xform(m, inner) * m.get_aabb()
+		top = maxf(top, b.end.y)
+		bot = minf(bot, b.position.y)
+	return maxf(0.01, top - minf(bot, 0.0))
+
+static func _rel_xform(n: Node3D, top: Node3D) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var cur: Node = n
 	while cur != null and cur != top:

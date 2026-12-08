@@ -30,6 +30,10 @@ for o in meshes:
     o.data.transform(o.matrix_world)
     o.matrix_world = Matrix.Identity(4)
     o.parent = None
+if cfg.get("pre_rot_deg"):
+    PR = Matrix.Rotation(math.radians(cfg["pre_rot_deg"]), 4, "Z")
+    for o in meshes:
+        o.data.transform(PR)
 allv = np.concatenate([np.array([tuple(v.co) for v in o.data.vertices]) for o in meshes])
 mn, mx = allv.min(0), allv.max(0)
 H = cfg.get("height", mx[2]) - mn[2]
@@ -93,7 +97,7 @@ def weights(P, names, power=4.0, top=2):
 
 belly = T([0, 0, c["belly_z"]]).z
 legs = [l + s for l in c["legs"] for s in ("_up", "_lo")]
-body = ["hips", "spine", "neck", "head"]
+body = ["hips", "spine", "neck", "head"] + (["tail"] if not c["tail_parts"] else [])
 head_x = c["head_x"]
 
 # --- joindre toutes les pièces en un maillage skinné
