@@ -384,6 +384,7 @@ func _fire(r: Regiment, tgt: Regiment) -> void:
 	r.cooldown = reload * rng.randf_range(0.95, 1.1)
 	r.ammo -= 1
 	r.shots += 1
+	r.on_fire()
 	var d := r.pos.distance_to(tgt.pos)
 	var base := float(r.st["gun"]) if gun else float(r.st.get("arr", 6.0))
 	var acc := 1.0 - 0.35 * d / r.range_pas()

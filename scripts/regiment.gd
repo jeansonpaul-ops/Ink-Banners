@@ -51,6 +51,7 @@ var actors: Array = []          # un Node3D par soldat
 var players: Array = []         # AnimationPlayer correspondant
 var cur_anim := PackedStringArray()
 var anim_names := {}            # "walk" -> nom réel dans le fichier
+var shoot_t := 0.0              # > 0 : la ligne joue l'anim de tir
 const MODEL_YAW := PI           # les modèles glTF regardent vers +Z
 
 # rendu
@@ -295,6 +296,15 @@ static func _puff_tex() -> Texture2D:
 		_puff = gt
 	return _puff
 
+## Appelé par la bataille à chaque salve : relance l'anim de tir.
+func on_fire() -> void:
+	if not anim_mode or not anim_names.has("shoot"):
+		return
+	shoot_t = 1.5
+	for i in n:
+		if cur_anim[i] == "shoot":
+			cur_anim[i] = ""
+
 func fire_smoke() -> void:
 	if smoke == null:
 		return
@@ -314,6 +324,7 @@ func update_visuals(dt: float, t_now: float) -> void:
 		return
 	var slot := 0
 	var moving := speed_now > 1.0
+	shoot_t = maxf(0.0, shoot_t - dt)
 	var vmax := maxf(spd, 30.0) * 1.6 * dt
 	var foe_dir := ang
 	if state == "melee" and not foes.is_empty():

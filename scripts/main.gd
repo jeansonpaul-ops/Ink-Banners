@@ -450,6 +450,14 @@ func _autotest() -> void:
 		return
 	_start()
 	for i in 8: await get_tree().process_frame
+	var close_t := ""
+	for a in args:
+		if String(a).begins_with("--close="):
+			close_t = String(a).substr(8)
+	if close_t != "":
+		await _closeup_type(out, close_t)
+		get_tree().quit()
+		return
 	if args.has("--closeup"):
 		var s: Regiment = battle.regs[2]
 		battle.ai_sides = [1]
@@ -526,3 +534,38 @@ func _autotest() -> void:
 	for i in 3: await get_tree().process_frame
 	await _shot(out + "/end.png")
 	get_tree().quit()
+
+
+## Gros plan sur le premier régiment joueur du type donné (tests de rendu).
+func _closeup_type(out: String, t: String) -> void:
+	var s: Regiment = null
+	for r in battle.regs:
+		if r.side == 0 and r.t == t and s == null: s = r
+	battle.ai_sides = [1]
+	battle.start_battle()
+	var foe: Regiment = null
+	var best := 1e9
+	for r in battle.regs:
+		if r.side == 1 and r.pos.distance_to(s.pos) < best:
+			best = r.pos.distance_to(s.pos); foe = r
+	if not s.is_ranged():
+		battle.order_attack(s, foe)
+	var k := 0
+	var acted := false
+	while battle.clock < 60.0 and k < 3:
+		await get_tree().process_frame
+		battle.cam.focus(battle.terrain.world(s.pos), 12.0)
+		battle.cam.pitch = deg_to_rad(15.0)
+		battle.cam.yaw = s.ang + PI * 0.5 + 0.5
+		battle.cam.snap()
+		if k == 0 and battle.clock >= 0.6:
+			await _shot(out + "/close_%s_0.png" % t); k += 1
+		elif k == 1 and (s.speed_now > 5.0 or s.is_ranged()) and battle.clock > 2.5:
+			await _shot(out + "/close_%s_1.png" % t); k += 1
+		elif k == 2:
+			if s.shoot_t > 0.6 and s.shoot_t < 1.2:
+				acted = true
+			if s.state == "melee" and s.contact_t > 2.0:
+				acted = true
+			if acted:
+				await _shot(out + "/close_%s_2.png" % t); k += 1
