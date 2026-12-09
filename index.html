@@ -425,6 +425,8 @@ button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
 .ubars{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .ubars>span{display:flex;align-items:center;gap:4px}.ubars .pic{width:12px;height:12px;flex:none;opacity:.8}.ubars i{flex:1}
 .ubar.more{-webkit-mask:linear-gradient(to right,#000 calc(100% - 64px),transparent);mask:linear-gradient(to right,#000 calc(100% - 64px),transparent)}
+.scroll label.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1.5px solid rgba(90,29,47,.5);border-radius:5px;background:rgba(255,249,234,.55);font:inherit;color:var(--ink);cursor:pointer}
+.row.saves{justify-content:flex-start;gap:12px;margin:4px 0}.row.saves>*{flex:0 0 auto}
 /* ===== mouvement (une courbe : cubic-bezier(.22,1,.36,1) ; 160 ms retours, 240 ms fiche, 400 ms écrans) ===== */
 .stats i,.ubars i{position:relative;overflow:hidden;background:rgba(58,15,29,.13)!important}
 .stats i>b,.ubars i>b{position:absolute;inset:0;background:var(--c);transform-origin:left center;transform:scaleX(var(--v));transition:transform .45s cubic-bezier(.22,1,.36,1)}
@@ -1462,13 +1464,39 @@ let CS=null,csel=null,cmsg='',campB=null;
 const mkU=list=>list.map(t=>({t,hp:1,xp:0}));
 function garrisonList(l){return GPROG.slice(0,4+[1,2,3,5,7,9][l])}
 function newCampaign(){
-  const s={v:2,cid:CD.id,sid:CSD.id,turn:0,koku:1500,prov:{},armies:[],rel:{},since:{},dipT:{},log:[CSD.log],nid:1,over:null};
+  const s={v:SAVE_V,cid:CD.id,sid:CSD.id,turn:0,koku:1500,prov:{},armies:[],rel:{},since:{},dipT:{},log:[CSD.log],nid:1,over:null};
   for(const k in PROV){const p=PROV[k];s.prov[k]={owner:p.clan,castle:p.lvl>=5?3:p.lvl>=3?2:1}}
   s.armies.push({id:s.nid++,owner:'joueur',prov:CSD.start,units:mkU(CSD.army),moved:false});
   for(const k in PROV){const p=PROV[k];if(p.clan==='joueur'){if(k!==CSD.start)s.armies.push({id:s.nid++,owner:'joueur',prov:k,units:mkU(['taisho','yari','yumi']),moved:false});continue}s.armies.push({id:s.nid++,owner:p.clan,prov:k,units:mkU(garrisonList(p.lvl)),moved:false});s.rel[p.clan]=CSD.war.includes(p.clan)?'guerre':CSD.allies.includes(p.clan)?'allie':'paix';s.since[p.clan]=0}
   return s;
 }
-function loadCamp(){try{const s=JSON.parse(localStorage.getItem(campKey())||'null');if(s&&s.v===2&&s.prov&&Array.isArray(s.armies)&&Object.keys(s.prov).every(k=>PROV[k]))return s}catch(_){}return null}
+/* sauvegardes : jamais d'écrasement silencieux. Une sauvegarde d'une ancienne carte est convertie
+   (provinces ajoutées, retirées ou clans disparus) ; si la conversion échoue, l'original est mis de côté. */
+const SAVE_V=3;let campNote='';
+function migrateCamp(s){
+  if(!s||typeof s!=='object'||!s.prov||!Array.isArray(s.armies))return null;
+  if(s.v!==2&&s.v!==SAVE_V)return null;
+  const notes=[];
+  /* une campagne peut déclarer ses renommages : renamed:{ancienne_clé:'nouvelle_clé'} dans CAMPS */
+  const ren=(CD&&CD.renamed)||{};for(const k in ren)if(s.prov[k]&&PROV[ren[k]]&&!s.prov[ren[k]]){s.prov[ren[k]]=s.prov[k];delete s.prov[k];for(const a of s.armies)if(a&&a.prov===k)a.prov=ren[k];notes.push('province renommée')}
+  for(const k in s.prov)if(!PROV[k]){delete s.prov[k];notes.push('province retirée')}
+  for(const k in PROV){if(!s.prov[k]){const p=PROV[k];s.prov[k]={owner:p.clan,castle:p.lvl>=5?3:p.lvl>=3?2:1};notes.push('province ajoutée')}
+    const o=s.prov[k].owner;if(o!=='joueur'&&!CLANS[o])s.prov[k].owner=PROV[k].clan}
+  s.armies=s.armies.filter(a=>a&&Array.isArray(a.units)&&(a.owner==='joueur'||CLANS[a.owner]));
+  for(const a of s.armies)if(!PROV[a.prov]){const home=Object.keys(PROV).find(k=>s.prov[k].owner===a.owner);if(home)a.prov=home;else a.dead=1}
+  s.armies=s.armies.filter(a=>!a.dead);
+  for(const c in CLANS)if(c!=='joueur'){s.rel=s.rel||{};if(!s.rel[c])s.rel[c]='paix'}
+  if(!Object.keys(PROV).some(k=>s.prov[k].owner==='joueur')&&!s.over)return null;
+  if(notes.length)campNote='Sauvegarde mise à jour pour la nouvelle carte ('+[...new Set(notes)].join(', ')+').';
+  s.v=SAVE_V;return s}
+function loadCamp(){
+  let raw=null;try{raw=localStorage.getItem(campKey())}catch(_){return null}
+  if(!raw)return null;
+  let s=null;try{s=migrateCamp(JSON.parse(raw))}catch(_){s=null}
+  if(s)return s;
+  try{localStorage.setItem(campKey()+'-ancienne-'+new Date().toISOString().slice(0,10),raw)}catch(_){}
+  campNote='Ton ancienne sauvegarde ne correspond plus à cette campagne : elle est mise de côté (Règles › Sauvegardes › Exporter) et une nouvelle partie commence.';
+  return null}
 function saveCamp(){try{localStorage.setItem(campKey(),JSON.stringify(CS));localStorage.setItem('eb-last',JSON.stringify({cid:CD.id,sid:CSD.id}))}catch(_){}}
 const hasSave=(cid,sid)=>{try{return!!localStorage.getItem(cid==='kyoto'?'eb-camp2':'eb-camp3-'+cid+'-'+sid)}catch(_){return false}};
 const owned=c=>Object.keys(PROV).filter(k=>CS.prov[k].owner===c);
@@ -1546,7 +1574,8 @@ function campChooser(){
 function campMenu(){
   if(!CD){campChooser();return}
   if(facOf[0]!==CSD.fac||facOf[1]!==CSD.fac){if(inGame()&&cfg.mode!=='campaign'){ended=true;phase='end'}applyFactions(CSD.fac,CSD.fac)}
-  if(!CS||CS.cid!==CD.id&&!(CD.id==='kyoto'&&!CS.cid)||CS.sid&&CS.sid!==CSD.id)CS=loadCamp()||newCampaign();const s=CS,P=PROV;
+  if(!CS||CS.cid!==CD.id&&!(CD.id==='kyoto'&&!CS.cid)||CS.sid&&CS.sid!==CSD.id){CS=loadCamp()||newCampaign();saveCamp()}const s=CS,P=PROV;
+  if(campNote){cmsg=campNote;campNote=''}
   if(s.over){showOv(`<div class="seal ${s.over==='win'?'sv':'sd'}">${s.over==='win'?'勝':'敗'}</div><h1>${s.over==='win'?esc(CSD.wt):'Défaite'}</h1><p>${s.over==='win'?esc(CSD.win)+' Après '+s.turn+' saisons de guerre.':'Toutes tes provinces sont perdues.'}</p><div class="row"><button data-a="campsel">Autres campagnes</button><button class="go" data-c="newcamp">Recommencer</button></div>`);return}
   if(s.pending&&s.pending.length){const at=s.pending[0];showOv(`<div class="seal sa">急</div><h1>${esc(cap(CLANS[at.clan].n))} attaque ${esc(P[at.to].n)}</h1><p>Une armée marche depuis ${esc(P[at.from].n)}. ${armyAt(at.to,'joueur')?'Ton armée sur place défendra la province.':'Aucune armée sur place : la garnison de la place forte se battra.'}</p><div class="row"><button class="go" data-c="defend">Défendre</button></div>`);return}
   const selArmy=csel&&csel.type==='army'?s.armies.find(a=>a.id===csel.id):null,targets=selArmy&&!selArmy.moved?P[selArmy.prov].adj:[];
@@ -1677,8 +1706,22 @@ function onlineMenu(msg){showOv(`<h1>En ligne</h1>${msg?`<p><b>${msg}</b></p>`:'
   <h2>Rejoindre une partie</h2><input id="code" maxlength="4" placeholder="code" autocomplete="off" aria-label="Code de la partie"><div class="row"><button class="go" data-a="join">Rejoindre</button></div>
   <div class="row"><button data-a="main">Retour</button></div>`,'setup')}
 function passDevice(side){showOv(`<div class="seal">${side?'朱':'藍'}</div><h1>Au clan ${side?'Vermillon':'Indigo'}</h1><p>${side?'Passe l’iPad au joueur Vermillon sans regarder ses ordres.':'Le tour est fini. Le joueur Indigo reprend la main.'}</p><div class="row"><button class="go" data-a="ready">Je suis prêt</button></div>`)}
-function help(){showOv(`<div class="seal sp">令</div><h1>Règles &amp; paramètres</h1>
+function exportSaves(){
+  const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('eb-'))data[k]=localStorage.getItem(k)}}catch(_){}
+  const blob=new Blob([JSON.stringify({app:'ink-banners',format:1,date:new Date().toISOString(),data},null,1)],{type:'application/json'}),name='ink-banners-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';
+  const f=typeof File==='function'?new File([blob],name,{type:'application/json'}):null;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Sauvegarde Ink & Banners'}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function importSaves(file){
+  const rd=new FileReader();rd.onload=()=>{let o=null;try{o=JSON.parse(rd.result)}catch(_){}
+    if(!o||o.app!=='ink-banners'||!o.data||typeof o.data!=='object'){saveMsg='Ce fichier n’est pas une sauvegarde d’Ink & Banners.';help();return}
+    const keys=Object.keys(o.data).filter(k=>k.startsWith('eb-')&&typeof o.data[k]==='string');
+    try{for(const k of keys)localStorage.setItem(k,o.data[k])}catch(_){saveMsg='Import impossible : stockage plein ou refusé.';help();return}
+    CS=null;Q=(()=>{try{return localStorage.getItem('eb-q')||Q}catch(_){return Q}})();saveMsg=keys.length+' éléments importés. Tes campagnes reprennent là où le fichier les avait laissées.';help()};rd.readAsText(file)}
+let saveMsg='';
+function help(){const sm=saveMsg;saveMsg='';showOv(`<div class="seal sp">令</div><h1>Règles &amp; paramètres</h1>
   <h2>Paramètres</h2><div class="qrow setq"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" data-r="help" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" data-r="help" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div><p class="setq-n">« Simple » rend les batailles plus fluides sur les iPad anciens. Le jeu passe seul en « Simple » s’il ralentit.</p>
+  <h2>Sauvegardes</h2><div class="row saves"><button data-a="exp">Exporter mes parties</button><label class="btn">Importer un fichier<input type="file" id="impF" accept="application/json,.json" hidden></label></div><p class="setq-n">${sm?`<b>${esc(sm)}</b> `:''}Les parties sont gardées sur cet iPad seulement. Exporte-les avant de supprimer le jeu de l’écran d’accueil ou pour les passer sur un autre appareil.</p>
   <h2>Bataille en temps réel</h2><ol><li>La bataille commence en pause : place tes troupes, puis touche « Commencer la bataille ». « Pause » fige tout à tout moment.</li><li>Trace un chemin au stylet depuis un régiment ; finis sur un ennemi pour l’attaquer, ou touche ton régiment puis l’ennemi. Double-tape pour annuler.</li><li>La barre du bas montre tous tes régiments : touche une carte pour le choisir, deux fois pour y centrer la caméra.</li><li>Caméra : un doigt pour déplacer, deux doigts pour zoomer, tourner et incliner.</li></ol>
   <h2>Ordres de régiment</h2><ul><li>Formations : Ligne ; Colonne (plus rapide, vulnérable sur les flancs) ; Carré (lent, insensible aux flancs, brise les charges) ; Dispersé (tireurs : moins touchés par les tirs, fragiles au contact).</li><li>Tenir la position : le régiment reste sur place sans poursuivre. Courir : +40 % de vitesse, fatigue triple.</li><li>Fatigue (troisième barre de la fiche) : au-delà de 60, plus lent et moins fort. Munitions limitées pour les tireurs (archers, arquebusiers, frondeurs…).</li><li>Général : Cri de ralliement (rallie les régiments en déroute autour de lui) et Inspiration (aura élargie, +20 % au combat pendant 20 s).</li></ul>
   ${[0,1].filter(sd=>sd===0||facOf[1]!==facOf[0]).map(sd=>`<h2>${sd?'Armée adverse':'Ton armée'} : ${FACTIONS[facOf[sd]].n}</h2><div class="unitrow">${Object.entries(TYs[sd]).map(([t,y])=>`<div>${pimg(t,sd)}<b>${badgeF(facOf[sd],t,sd,' sm')}${y.n}</b><span>${y.d}</span></div>`).join('')}</div>`).join('')}
@@ -1704,12 +1747,13 @@ $('#ovBox').addEventListener('click',e=>{
   else if(a==='again'){closeOv();startGame({armies:cfg.armies&&cfg.armies.map(x=>mkU(x.map(u=>u.t))),mode:cfg.mode,fac:cfg.fac,map:cfg.map,kind:cfg.kind,seed:cfg.seed,weather:cfg.weather,time:cfg.time,siege:cfg.siege})}
   else if(a==='camp'){netReset();if(CD&&cfg.mode==='campaign')campMenu();else campChooser()}
   else if(a==='campsel'){netReset();campChooser()}
-  else if(a==='campgo'){netReset();loadCampDef(b.dataset.cid,b.dataset.sid);CS=loadCamp()||newCampaign();saveCamp();csel=null;cmsg='';campMenu()}
+  else if(a==='campgo'){netReset();loadCampDef(b.dataset.cid,b.dataset.sid);CS=loadCamp()||newCampaign();saveCamp();csel=null;cmsg=campNote;campNote='';campMenu()}
   else if(a==='online')onlineMenu();
   else if(a==='host'){const L='abcdefghjkmnpqrstuvwxyz';const code=Array.from({length:4},()=>L[(Math.random()*L.length)|0]).join('');onlineOpen(true,code)}
   else if(a==='join'){const c=($('#code').value||'').toLowerCase().replace(/[^a-z]/g,'');if(c.length!==4){onlineMenu('Le code fait 4 lettres.');return}onlineOpen(false,c)}
   else if(a==='ready'){closeOv();Object.assign(cam,homeView(planSide));viewSide=planSide;ovDirty=true;hud()}
   else if(a==='help')help();
+  else if(a==='exp')exportSaves();
   else if(a==='qhi'||a==='qlo'){setQ(a==='qhi'?'hi':'lo');fpsAcc=fpsN=0;b.dataset.r==='help'?help():mainMenu()}
 });
 
@@ -1872,6 +1916,7 @@ $('#bSpd').onclick=()=>{speed=speed===1?2:speed===2?3:speed===3?.5:1;$('#bSpd sp
 $('#bSnd').onclick=()=>{sound=!sound;$('#bSnd').innerHTML=sound?'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';$('#bSnd').setAttribute('aria-label',sound?'Son':'Muet');$('#bSnd').setAttribute('aria-pressed',sound);rainSound(sound&&cfg.weather==='pluie')};
 $('#bMenu').onclick=mainMenu;
 $('#bFull').onclick=()=>toggleFull();$('#mExit').onclick=()=>toggleFull(false);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='impF'&&e.target.files&&e.target.files[0])importSaves(e.target.files[0])});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#ov').classList.contains('on')){e.preventDefault();goPressed()}});
 
 /* ---------- caméra ---------- */
