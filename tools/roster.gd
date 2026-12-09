@@ -6,7 +6,7 @@ const W := 2400
 const H := 1100
 
 # type, animation, instant (fraction), décalage de rotation
-const ERAS := {"rome": "République romaine, IIe siècle av. J.-C.", "japon": "Japon, époque Sengoku (vers 1560)", "mongols": "Empire mongol, XIIIe siècle", "vikings": "Scandinavie, âge des Vikings (IXe–XIe siècle)"}
+const ERAS := {"rome": "République romaine, IIe siècle av. J.-C.", "japon": "Japon, époque Sengoku (vers 1560)", "mongols": "Empire mongol, XIIIe siècle", "vikings": "Scandinavie, âge des Vikings (IXe–XIe siècle)", "gaulois": "Gaule celtique, IIe–Ier siècle av. J.-C."}
 ## pose propre à un clan quand la pose commune cache l’arme (anim, instant, rotation)
 const POSE_FAC := {"vikings": {"samu": ["chop", 0.25, 1.1], "kiba": ["slash", 0.12, -0.6]}}
 const LINEUP := [
