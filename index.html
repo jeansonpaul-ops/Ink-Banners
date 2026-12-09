@@ -529,6 +529,7 @@ button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
 const $=s=>document.querySelector(s);
 /* rythme des batailles : TEMPO ralentit les pertes, les tirs et l'usure du combat ; MOVE ralentit les déplacements
    (effet d'une carte plus grande sans toucher aux cartes). 1 et 1 = rythme d'avant le 9 déc. 2026. */
+const BUILD='v20 · 10/12/2026';  /* mis à jour par tools/release.py */
 const TEMPO=.35,MOVE=.75;
 const WW=1600,WH=1000,TURN=6,dpr=Math.min(2,devicePixelRatio||1),GK=1.28,OK=.96;
 const TY={
@@ -1728,7 +1729,7 @@ function help(){const sm=saveMsg;saveMsg='';showOv(`<div class="seal sp">令</di
   <h2>Moral</h2><ul><li>Pertes, flancs et dos, charges, salves de teppō et épuisement font baisser le moral. À zéro, le régiment fuit et peut se rallier loin de l’ennemi.</li><li>Une armée dont tous les régiments sont vaincus ou en fuite a perdu.</li></ul>
   <h2>Sièges</h2><ul><li>Les murailles arrêtent la cavalerie ; l’infanterie les escalade lentement et y est vulnérable.</li><li>Pour ouvrir la porte, amène de l’infanterie au contact : elle l’enfonce.</li><li>Les quatre tours tirent sur l’assaillant, sauf si un de ses régiments est au pied.</li><li>L’assaillant gagne aussi en tenant seul la cour du donjon pendant 40 s.</li></ul>
   <h2>Campagnes</h2><ul><li>Quatre campagnes historiques : la route de Kyōto (1560), le vent divin (1274), la guerre des Gaules (58 av. J.-C.) et le siège de Paris (885). Dans la plupart, tu choisis ton camp ; chaque camp a sa propre sauvegarde.</li><li>Chaque saison : déplace tes armées d’une province, recrute, agrandis tes châteaux, puis « Fin de la saison ».</li><li>Revenus (koku, deniers, sous…) : place forte et récolte d’automne ; l’hiver divise par deux et apporte la neige. Chaque régiment coûte 20 d’entretien.</li><li>Les vétérans gagnent des étoiles (+10 % par étoile). Attaquer un clan en paix lui déclare la guerre ; trahir un allié refroidit les autres.</li></ul>
-  <div class="row"><button class="go" data-a="${inGame()?'resume':'main'}">${inGame()?'Reprendre':'Retour'}</button></div><small>Textures ambientCG (CC0). Moteur 3D three.js (MIT). Modèles 3D : cheval « Horse » par Quaternius (CC0) ; éléphant « Elephant » par elkiotbear (CC BY), via poly.pizza.</small>`)}
+  <div class="row"><button class="go" data-a="${inGame()?'resume':'main'}">${inGame()?'Reprendre':'Retour'}</button></div><small>Version ${BUILD}. Textures ambientCG (CC0). Moteur 3D three.js (MIT). Modèles 3D : cheval « Horse » par Quaternius (CC0) ; éléphant « Elephant » par elkiotbear (CC BY), via poly.pizza.</small>`)}
 $('#ovBox').addEventListener('click',e=>{
   const s=e.target.closest('.seg:not(.segq) button');if(s){const k=s.parentElement.dataset.k;pending[k]=s.dataset.v;if(k==='budget')pending.budget=+s.dataset.v;const h=$('#ovBox h1').textContent;h==='En ligne'?onlineMenu():h==='Recrutement'?recruitMenu():quickMenu();return}
   const pv=e.target.closest('[data-prov]'),av=e.target.closest('[data-army]:not(button)');

@@ -1,0 +1,17 @@
+# Test de fumée à chaque envoi : le jeu se lance, les menus s'ouvrent, chaque faction se bat sans erreur JavaScript.
+name: Tests
+on:
+  push:
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tools/release.py --check
+      - run: python tests/smoke.py --portrait

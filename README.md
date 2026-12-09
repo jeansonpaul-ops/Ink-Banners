@@ -16,3 +16,11 @@ Sur iPad, ouvre le lien dans Safari, puis Partager → « Sur l'écran d'accueil
 - Éléphant « Elephant » par elkiotbear, Creative Commons Attribution (CC BY), via poly.pizza
 - Moteur 3D three.js (MIT), textures ambientCG (CC0)
 - Figurines animées et décors (arbres, buissons, rochers, murets) générés avec Tripo AI
+
+## Avant chaque mise en ligne
+
+```
+python3 tools/release.py --test
+```
+
+Ce script régénère la liste du cache hors ligne (`sw.js`), incrémente la version du cache et le numéro affiché dans Règles & paramètres, puis lance le test de fumée (`tests/smoke.py`, Playwright). Le même test tourne sur GitHub à chaque envoi (onglet Actions).
