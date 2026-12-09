@@ -9,13 +9,14 @@
 Règles du cache :
   - tout ce qui est dans js/, assets/ et icons/ est mis en cache, sauf les fichiers carthage-*
     (faction retirée), pictos/manifest.json et les pictos de commande que index.html n'utilise pas ;
-  - les fichiers des dossiers listés dans LAZY ne sont pas préchargés à l'installation :
-    le service worker les garde au premier usage (voir sw.js).
+  - les figurines (dossiers de LAZY, sauf leurs .json) ne sont pas préchargées à l'installation :
+    le service worker les garde au premier usage dans un cache à part (LAZYC), qui ne change que si
+    ces fichiers changent ; « Préparer toutes les armées » (Règles) les télécharge d'un coup.
 """
-import datetime, os, re, subprocess, sys
+import datetime, hashlib, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LAZY = ()  # rempli à l’étape « hors ligne progressif »
+LAZY = ("assets/figs3/", "assets/figs/")
 
 
 def asset_files():
@@ -35,8 +36,9 @@ def asset_files():
 
 
 def split(files):
-    core = ["./", "manifest.webmanifest"] + [f for f in files if not f.startswith(LAZY)]
-    lazy = [f for f in files if f.startswith(LAZY)]
+    isl = lambda f: f.startswith(LAZY) and not f.endswith(".json")
+    core = ["./", "manifest.webmanifest"] + [f for f in files if not isl(f)]
+    lazy = [f for f in files if isl(f)]
     return core, lazy
 
 
@@ -46,10 +48,14 @@ def write_sw(core, lazy, bump):
     n = int(re.search(r"const CACHE='ink-v(\d+)';", s).group(1)) + (1 if bump else 0)
     s = re.sub(r"const CACHE='ink-v\d+';", "const CACHE='ink-v%d';" % n, s)
     body = ",\n".join('  "%s"' % f for f in core)
-    s = re.sub(r"const FILES=\[.*?\n\];", "const FILES=[\n" + body + "\n];", s, flags=re.S)
+    s = re.sub(r"const FILES=\[.*?\n\];", lambda m: "const FILES=[\n" + body + "\n];", s, flags=re.S)
     lz = ",\n".join('  "%s"' % f for f in lazy)
-    if "const LAZY=" in s:
-        s = re.sub(r"const LAZY=\[.*?\n\];", "const LAZY=[\n" + lz + "\n];", s, flags=re.S)
+    s = re.sub(r"const LAZY=\[.*?\n\];", lambda m: "const LAZY=[\n" + lz + "\n];", s, flags=re.S)
+    h = hashlib.sha1()
+    for f in lazy:
+        h.update(f.encode())
+        h.update(open(os.path.join(ROOT, f), "rb").read())
+    s = re.sub(r"const LAZYC='[^']*';", "const LAZYC='ink-armees-%s';" % h.hexdigest()[:8], s)
     open(p, "w", encoding="utf-8").write(s)
     return n
 

@@ -71,7 +71,7 @@ function frame(now){
   const rawDt=Math.min(1,(now-last)/1000),dt=Math.min(.05,rawDt);last=now;T+=dt;
   try{
     const host=!net||net.host,ovOn=$('#ov').classList.contains('on');
-    if(flow==='rt'&&phase==='run'&&started&&!paused&&!ended&&!ovOn){const ts=slowT>0?.3:1;slowT-=dt;let sim=dt*speed*ts;while(sim>1e-6){const h=Math.min(sim,1/60);step(h);sim-=h;aiT-=h;if(aiT<=0){aiT=2.5;ai(1)}if(checkEnd())break}}
+    if(flow==='rt'&&phase==='run'&&started&&!paused&&!ended&&!ovOn){const ts=slowT>0?.3:1;slowT-=dt;let sim=dt*speed*ts;while(sim>1e-6){const h=Math.min(sim,1/60);step(h);sim-=h;aiT-=h;if(aiT<=0){aiT=aiDt(1);ai(1)}if(checkEnd())break}}
     if(flow==='tbt'&&phase==='run'&&host&&!ovOn){const ts=slowT>0?.3:1;slowT-=dt;let sim=dt*speed*ts;while(sim>1e-6){const h=Math.min(sim,1/60);step(h);sim-=h;turnT+=h;if(checkEnd())break;if(turnT>=TURN){endTurn();break}}}
     hudT-=dt;if(hudT<0){hudT=.25;if(TER)hud()}
     if(phase==='run'&&!(flow==='rt'&&paused)){ovT-=dt;if(ovT<0){ovT=.12;ovDirty=true}}
@@ -89,7 +89,7 @@ function frame(now){
 }
 window.EBdbg=(x,y)=>{pv.set(x-800,walkY(x,y),y-500).project(camera);return[(pv.x+1)/2*cw,(1-pv.y)/2*ch]};
 window.EBstate=()=>({phase,paused,started,ended,btime,flow,units:U.map(u=>({t:u.t,side:u.side,x:Math.round(u.x),y:Math.round(u.y),hp:Math.round(u.hp),n:u.n,rout:u.rout,dead:u.dead,fled:u.fled,form:u.form,fat:Math.round(u.fat),ammo:u.ammo,mor:Math.round(u.mor)})),castle:TER&&TER.castle?{open:TER.castle.open,gate:Math.round(TER.castle.gateHp),cap:Math.round(TER.castle.cap)}:null,camp:CS?{turn:CS.turn,koku:CS.koku,owned:owned('joueur'),armies:CS.armies.filter(a=>a.owner==='joueur').map(a=>({id:a.id,prov:a.prov,n:a.units.length,moved:a.moved})),log:CS.log}:null});
-window.EBcam=o=>Object.assign(cam,o);window.EBcl=v=>{U_CL.value=v};window.EBport=()=>PORTRAIT;window.EBf3=()=>({ready:F3.ready,mesh:Object.keys(F3.mesh).length,cnt:F3.cnt,man:!!F3.man});window.EBfig=()=>({ready:FIG.ready,geo:Object.keys(FIG.geo),mesh:Object.keys(FIG.mesh).length,fac:facOf.slice()});window.EBinfo=()=>({tri:renderer.info.render.triangles,calls:renderer.info.render.calls});window.EBfac=(a,b)=>{applyFactions(a,b);return Object.keys(PORTRAIT).length};window.EBq=q=>setQ(q);window.EBsim=(sec,both)=>{let t=0,a0=0;started=true;paused=false;while(t<sec&&!ended){step(1/30);t+=1/30;aiT-=1/30;a0-=1/30;if(aiT<=0){aiT=2.5;ai(1)}if(both&&a0<=0){a0=2.5;ai(0)}if(checkEnd())break}hud();return EBstate()};
+window.EBcam=o=>Object.assign(cam,o);window.EBcl=v=>{U_CL.value=v};window.EBport=()=>PORTRAIT;window.EBf3=()=>({ready:F3.ready,mesh:Object.keys(F3.mesh).length,cnt:F3.cnt,man:!!F3.man});window.EBfig=()=>({ready:FIG.ready,geo:Object.keys(FIG.geo),mesh:Object.keys(FIG.mesh).length,fac:facOf.slice()});window.EBinfo=()=>({tri:renderer.info.render.triangles,calls:renderer.info.render.calls});window.EBfac=(a,b)=>{applyFactions(a,b);return Object.keys(PORTRAIT).length};window.EBq=q=>setQ(q);window.EBsim=(sec,both)=>{let t=0,a0=0;started=true;paused=false;while(t<sec&&!ended){step(1/30);t+=1/30;aiT-=1/30;a0-=1/30;if(aiT<=0){aiT=aiDt(1);ai(1)}if(both&&a0<=0){a0=aiDt(0);ai(0)}if(checkEnd())break}hud();return EBstate()};
 addEventListener('resize',fit);
 if('serviceWorker'in navigator&&!/claude/.test(location.hostname)&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.THREE){$('#err').style.display='grid'}else

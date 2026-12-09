@@ -23,7 +23,7 @@ const TUTO=[
 let tutoI=0;
 const tutoDone=()=>{try{return localStorage.getItem('eb-tuto-done')==='1'}catch(_){return false}};
 const tutoCard=()=>`<button class="tuto-c" data-a="tuto"><span class="sl fe">${facImg('japon')}</span><span><b>Première bataille ? Suis le guide</b><small>Cinq étapes, contre une petite troupe mongole : tracer, attaquer, lancer la bataille, former le carré, rallier.</small></span></button>`;
-function startTuto(){tutoI=0;closeOv();startGame({fac:['japon','mongols'],mode:'ai',map:'classic',seed:11,weather:'clair',time:'jour',tuto:true,level:0,
+function startTuto(){tutoI=0;closeOv();startGame({fac:['japon','mongols'],mode:'ai',map:'classic',seed:11,weather:'clair',time:'jour',tuto:true,level:0,ail:0,
   armies:[mkU(['taisho','yari','yari','yumi','kiba']),mkU(['taisho','samu','yari','kiba','kiba'])]})}
 function tutoNote(){
   if(!cfg||!cfg.tuto)return null;

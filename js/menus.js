@@ -1,7 +1,7 @@
 /* Ink & Banners — menus et écrans.
    Scripts classiques chargés dans l’ordre par index.html : ils partagent leurs constantes globales. */
 /* ---------- menus ---------- */
-let pending={fac0:'japon',fac1:'japon',map:'classic',kind:'plaine',seed:(Math.random()*1e6)|0,weather:'clair',time:'jour',vs:'ai',btype:'field',budget:4000,opp:'auto',arm:[{yari:2,samu:1,yumi:1,teppo:1,kiba:2},{yari:2,samu:1,yumi:1,teppo:1,kiba:2}]};
+let pending={fac0:'japon',fac1:'japon',map:'classic',kind:'plaine',seed:(Math.random()*1e6)|0,weather:'clair',time:'jour',vs:'ai',ail:'1',btype:'field',budget:4000,opp:'auto',arm:[{yari:2,samu:1,yumi:1,teppo:1,kiba:2},{yari:2,samu:1,yumi:1,teppo:1,kiba:2}]};
 let ovTok=0;
 function showOv(html,wide){ovTok++;const o=$('#ov'),b=$('#ovBox'),was=o.classList.contains('on');b.className='scroll'+(typeof wide==='string'?' '+wide:wide?' wide':'');b.innerHTML=html;
   if(!was){o.classList.remove('enter');void o.offsetWidth;o.classList.add('enter')}b.classList.remove('rise');void b.offsetWidth;b.classList.add('rise');o.classList.add('on')}
@@ -29,14 +29,14 @@ const ERA={japon:'Japon',mongols:'Steppe',rome:'Antiquité',gaulois:'Antiquité'
 function flagURL(f,side){const k=f+side;if(!FLAGURL[k]){const t=flagTex(COL.flag[side],FACTIONS[f].flag),c=t.image||t;FLAGURL[k]=c.toDataURL?c.toDataURL():''}return FLAGURL[k]}
 function facSeg(k,side){return`<div class="seg fac" data-k="${k}">${Object.entries(FACTIONS).map(([f,e])=>`<button data-v="${f}" class="${pending[k]===f?'on':''}">${facImg(f)}<b>${e.n}</b><small>${ERA[f]||''}</small></button>`).join('')}</div>`}
 function seg(k,opts){return`<div class="seg" data-k="${k}">${Object.entries(opts).map(([v,l])=>`<button data-v="${v}" class="${pending[k]===v?'on':''}">${l}</button>`).join('')}</div>`}
-function setupBlock(vs){const siege=pending.btype!=='field';return`<div class="opt"><span>Ton armée</span>${facSeg('fac0',0)}<span>Adversaire</span>${facSeg('fac1',1)}${vs?`<span>Joueurs</span>${seg('vs',{ai:'L’IA (temps réel)',hot:'À deux sur cet iPad (tour par tour)'})}<span>Bataille</span>${seg('btype',{field:'Rangée',attack:'Assaut de château',defense:'Défense de château'})}`:''}${siege?'':`<span>Carte</span>${seg('map',{classic:'Le gué classique',random:'Aléatoire'})}`}
+function setupBlock(vs){const siege=pending.btype!=='field';return`<div class="opt"><span>Ton armée</span>${facSeg('fac0',0)}<span>Adversaire</span>${facSeg('fac1',1)}${vs?`<span>Joueurs</span>${seg('vs',{ai:'L’IA (temps réel)',hot:'À deux sur cet iPad (tour par tour)'})}${pending.vs==='ai'?`<span>Adversaire</span>${seg('ail',{0:'Recrue',1:'Capitaine',2:'Maréchal'})}`:''}<span>Bataille</span>${seg('btype',{field:'Rangée',attack:'Assaut de château',defense:'Défense de château'})}`:''}${siege?'':`<span>Carte</span>${seg('map',{classic:'Le gué classique',random:'Aléatoire'})}`}
   ${pending.map==='random'||siege?`<span>Relief</span>${seg('kind',KINDS)}<span></span><div><button data-a="reseed">Nouvelle carte (n° ${pending.seed%1000})</button></div>`:''}
   <span>Météo</span>${seg('weather',Object.assign({},WEA,{alea:'Aléatoire'}))}<span>Heure</span>${seg('time',HRS)}</div>`}
 function quickMenu(){showOv(`<h1>Bataille</h1>${tutoDone()?'':tutoCard()}${setupBlock(true)}<div class="row"><button data-a="main">Retour</button><button class="go" data-a="recruit">Suivant : recruter les armées</button></div>`,'setup')}
 /* recrutement libre avec budget */
 const RTYPES=['yari','samu','yumi','teppo','kiba'],RCOST={yari:300,samu:600,yumi:350,teppo:500,kiba:550},RMAX=11,BUDGETS={2500:'Escarmouche',4000:'Bataille',6000:'Grande bataille'};
 const uName=(f,t)=>((FACTIONS[f]&&FACTIONS[f].units[t])||BASE_TY[t]).n,uGlyph=(f,t)=>((FACTIONS[f]&&FACTIONS[f].units[t])||BASE_TY[t]).g;
-const RCOSTF={mongols:{yumi:450},vikings:{kiba:500}},uCost=(f,t)=>(RCOSTF[f]&&RCOSTF[f][t])||RCOST[t];
+const RCOSTF={mongols:{yumi:400},vikings:{kiba:500}},uCost=(f,t)=>(RCOSTF[f]&&RCOSTF[f][t])||RCOST[t];
 const armCost=(a,f)=>RTYPES.reduce((n,t)=>n+(a[t]||0)*uCost(f,t),0),armCount=a=>RTYPES.reduce((n,t)=>n+(a[t]||0),0);
 function autoArmy(budget,f){const a={yari:0,samu:0,yumi:0,teppo:0,kiba:0},W={yari:4,samu:2,yumi:2,teppo:2,kiba:2};
   for(let i=0;i<60;i++){const ok=RTYPES.filter(t=>armCost(a,f)+uCost(f,t)<=budget&&armCount(a)<RMAX);if(!ok.length)break;let tot=ok.reduce((n,t)=>n+W[t],0),r=Math.random()*tot,pick=ok[0];for(const t of ok){r-=W[t];if(r<=0){pick=t;break}}a[pick]++}return a}
@@ -73,16 +73,31 @@ function importSaves(file){
     try{for(const k of keys)localStorage.setItem(k,o.data[k])}catch(_){saveMsg='Import impossible : stockage plein ou refusé.';help();return}
     CS=null;Q=(()=>{try{return localStorage.getItem('eb-q')||Q}catch(_){return Q}})();saveMsg=keys.length+' éléments importés. Tes campagnes reprennent là où le fichier les avait laissées.';help()};rd.readAsText(file)}
 let saveMsg='';
+/* hors ligne progressif : le service worker dit quelles figurines il garde déjà ; la page télécharge le reste */
+function lazyInfo(){const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!sw)return Promise.resolve(null);
+  return new Promise(res=>{const ch=new MessageChannel();const t=setTimeout(()=>res(null),3000);ch.port1.onmessage=e=>{clearTimeout(t);res(e.data)};sw.postMessage({k:'lazy'},[ch.port2])})}
+function prepNote(){const n=$('#prepN');if(!n)return;lazyInfo().then(i=>{const m=$('#prepN'),b=$('#prepB');if(!m||!i)return;
+  const done=i.have.length>=i.all.length;m.textContent=done?'Toutes les armées sont prêtes hors ligne.':`Figurines gardées sur cet iPad : ${i.have.length} fichiers sur ${i.all.length}. Le bouton télécharge le reste (environ 27 Mo en tout).`;if(b)b.disabled=done})}
+let prepBusy=false;
+async function prepArmies(){if(prepBusy)return;const i=await lazyInfo(),m=$('#prepN'),b=$('#prepB');
+  if(!i){if(m)m.textContent='Disponible une fois le jeu installé sur l’écran d’accueil et rouvert une fois.';return}
+  const todo=i.all.filter(f=>!i.have.includes(f)),total=todo.length;let ok=0,bad=0;prepBusy=true;if(b)b.disabled=true;
+  const show=()=>{const e=$('#prepN');if(e)e.textContent=`Téléchargement : ${ok+bad} / ${total} fichiers…`};show();
+  const next=async()=>{while(todo.length){const f=todo.shift();try{const r=await fetch(f);if(r.ok){await r.arrayBuffer();ok++}else bad++}catch(_){bad++}show()}};
+  await Promise.all([next(),next(),next(),next()]);prepBusy=false;
+  const e=$('#prepN');if(e)e.textContent=bad?`${bad} fichiers sur ${total} n’ont pas pu être téléchargés. Vérifie la connexion et réessaie.`:'Toutes les armées sont prêtes hors ligne.';
+  const bb=$('#prepB');if(bb)bb.disabled=!bad}
 function help(){const sm=saveMsg;saveMsg='';showOv(`<div class="seal sp">令</div><h1>Règles &amp; paramètres</h1>
   <h2>Paramètres</h2><div class="qrow setq"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" data-r="help" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" data-r="help" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div><p class="setq-n">« Simple » rend les batailles plus fluides sur les iPad anciens. Le jeu passe seul en « Simple » s’il ralentit.</p>
   <h2>Sauvegardes</h2><div class="row saves"><button data-a="exp">Exporter mes parties</button><label class="btn">Importer un fichier<input type="file" id="impF" accept="application/json,.json" hidden></label></div><p class="setq-n">${sm?`<b>${esc(sm)}</b> `:''}Les parties sont gardées sur cet iPad seulement. Exporte-les avant de supprimer le jeu de l’écran d’accueil ou pour les passer sur un autre appareil.</p>
+  <h2>Hors ligne</h2><div class="row saves"><button data-a="prep" id="prepB">Préparer toutes les armées</button></div><p class="setq-n" id="prepN">Les figurines 3D d’une faction sont gardées sur l’iPad dès sa première bataille. Ce bouton les télécharge toutes d’un coup (environ 27 Mo), pour jouer n’importe quelle faction sans connexion.</p>
   <h2>Bataille en temps réel</h2><div class="row"><button data-a="tuto">${tutoDone()?'Rejouer la bataille guidée':'Jouer la bataille guidée'}</button></div><ol><li>La bataille commence en pause : place tes troupes, puis touche « Commencer la bataille ». « Pause » fige tout à tout moment.</li><li>Trace un chemin au stylet depuis un régiment ; finis sur un ennemi pour l’attaquer, ou touche ton régiment puis l’ennemi. Double-tape pour annuler.</li><li>La barre du bas montre tous tes régiments : touche une carte pour le choisir, deux fois pour y centrer la caméra.</li><li>Caméra : un doigt pour déplacer, deux doigts pour zoomer, tourner et incliner.</li></ol>
   <h2>Ordres de régiment</h2><ul><li>Formations : Ligne ; Colonne (plus rapide, vulnérable sur les flancs) ; Carré (lent, insensible aux flancs, brise les charges) ; Dispersé (tireurs : moins touchés par les tirs, fragiles au contact).</li><li>Tenir la position : le régiment reste sur place sans poursuivre. Courir : +40 % de vitesse, fatigue triple.</li><li>Fatigue (troisième barre de la fiche) : au-delà de 60, plus lent et moins fort. Munitions limitées pour les tireurs (archers, arquebusiers, frondeurs…).</li><li>Général : Cri de ralliement (rallie les régiments en déroute autour de lui) et Inspiration (aura élargie, +20 % au combat pendant 20 s).</li></ul>
   ${[0,1].filter(sd=>sd===0||facOf[1]!==facOf[0]).map(sd=>`<h2>${sd?'Armée adverse':'Ton armée'} : ${FACTIONS[facOf[sd]].n}</h2><div class="unitrow">${Object.entries(TYs[sd]).map(([t,y])=>`<div>${pimg(t,sd)}<b>${badgeF(facOf[sd],t,sd,' sm')}${y.n}</b><span>${y.d}</span></div>`).join('')}</div>`).join('')}
   <h2>Moral</h2><ul><li>Pertes, flancs et dos, charges, salves de teppō et épuisement font baisser le moral. À zéro, le régiment fuit et peut se rallier loin de l’ennemi.</li><li>Une armée dont tous les régiments sont vaincus ou en fuite a perdu.</li></ul>
   <h2>Sièges</h2><ul><li>Les murailles arrêtent la cavalerie ; l’infanterie les escalade lentement et y est vulnérable.</li><li>Pour ouvrir la porte, amène de l’infanterie au contact : elle l’enfonce.</li><li>Les quatre tours tirent sur l’assaillant, sauf si un de ses régiments est au pied.</li><li>L’assaillant gagne aussi en tenant seul la cour du donjon pendant 40 s.</li></ul>
   <h2>Campagnes</h2><ul><li>Quatre campagnes historiques : la route de Kyōto (1560), le vent divin (1274), la guerre des Gaules (58 av. J.-C.) et le siège de Paris (885). Dans la plupart, tu choisis ton camp ; chaque camp a sa propre sauvegarde.</li><li>Chaque saison : déplace tes armées d’une province, recrute, agrandis tes châteaux, puis « Fin de la saison ».</li><li>Revenus (koku, deniers, sous…) : place forte et récolte d’automne ; l’hiver divise par deux et apporte la neige. Chaque régiment coûte 20 d’entretien.</li><li>Les vétérans gagnent des étoiles (+10 % par étoile). Attaquer un clan en paix lui déclare la guerre ; trahir un allié refroidit les autres.</li></ul>
-  <div class="row"><button class="go" data-a="${inGame()?'resume':'main'}">${inGame()?'Reprendre':'Retour'}</button></div><small>Version ${BUILD}. Textures ambientCG (CC0). Moteur 3D three.js (MIT). Modèles 3D : cheval « Horse » par Quaternius (CC0) ; éléphant « Elephant » par elkiotbear (CC BY), via poly.pizza.</small>`)}
+  <div class="row"><button class="go" data-a="${inGame()?'resume':'main'}">${inGame()?'Reprendre':'Retour'}</button></div><small>Version ${BUILD}. Textures ambientCG (CC0). Moteur 3D three.js (MIT). Modèles 3D : cheval « Horse » par Quaternius (CC0) ; éléphant « Elephant » par elkiotbear (CC BY), via poly.pizza.</small>`);prepNote()}
 $('#ovBox').addEventListener('click',e=>{
   const s=e.target.closest('.seg:not(.segq) button');if(s){const k=s.parentElement.dataset.k;pending[k]=s.dataset.v;if(k==='budget')pending.budget=+s.dataset.v;const h=$('#ovBox h1').textContent;h==='En ligne'?onlineMenu():h==='Recrutement'?recruitMenu():quickMenu();return}
   const pv=e.target.closest('[data-prov]'),av=e.target.closest('[data-army]:not(button)');
@@ -97,10 +112,10 @@ $('#ovBox').addEventListener('click',e=>{
   else if(a==='reseed'){pending.seed=(Math.random()*1e6)|0;quickMenu()}
   else if(a==='recruit'){if(pending.vs==='hot'&&pending.opp==='auto')pending.opp='manual';recruitMenu()}
   else if(a==='arm+'||a==='arm-'){const sd=+b.dataset.s,t=b.dataset.t,ar=pending.arm[sd];const ff=sd?pending.fac1:pending.fac0;if(a==='arm+'){if(pending.budget-armCost(ar,ff)>=uCost(ff,t)&&armCount(ar)<RMAX)ar[t]=(ar[t]||0)+1}else if(ar[t]>0)ar[t]--;recruitMenu()}
-  else if(a==='startq'){netReset();closeOv();const bt=pending.btype,exp=ar=>['taisho',...RTYPES.flatMap(t=>Array(ar[t]||0).fill(t))];startGame({armies:[mkU(exp(pending.arm[0])),mkU(exp(pending.arm[1]))],mode:pending.vs,fac:[pending.fac0,pending.fac1],map:pending.map,kind:pending.kind,seed:pending.seed,weather:rollWeather(pending.weather),time:pending.time,siege:bt==='field'?null:{def:bt==='attack'?1:0}})}
+  else if(a==='startq'){netReset();closeOv();const bt=pending.btype,exp=ar=>['taisho',...RTYPES.flatMap(t=>Array(ar[t]||0).fill(t))];startGame({armies:[mkU(exp(pending.arm[0])),mkU(exp(pending.arm[1]))],mode:pending.vs,ail:+pending.ail,fac:[pending.fac0,pending.fac1],map:pending.map,kind:pending.kind,seed:pending.seed,weather:rollWeather(pending.weather),time:pending.time,siege:bt==='field'?null:{def:bt==='attack'?1:0}})}
   else if(a==='tuto'){netReset();startTuto()}
   else if(a==='again'&&cfg.tuto)startTuto();
-  else if(a==='again'){closeOv();startGame({armies:cfg.armies&&cfg.armies.map(x=>mkU(x.map(u=>u.t))),mode:cfg.mode,fac:cfg.fac,map:cfg.map,kind:cfg.kind,seed:cfg.seed,weather:cfg.weather,time:cfg.time,siege:cfg.siege})}
+  else if(a==='again'){closeOv();startGame({armies:cfg.armies&&cfg.armies.map(x=>mkU(x.map(u=>u.t))),mode:cfg.mode,ail:cfg.ail,fac:cfg.fac,map:cfg.map,kind:cfg.kind,seed:cfg.seed,weather:cfg.weather,time:cfg.time,siege:cfg.siege})}
   else if(a==='camp'){netReset();if(CD&&cfg.mode==='campaign')campMenu();else campChooser()}
   else if(a==='campsel'){netReset();campChooser()}
   else if(a==='campgo'){netReset();loadCampDef(b.dataset.cid,b.dataset.sid);CS=loadCamp()||newCampaign();saveCamp();csel=null;cmsg=campNote;campNote='';campMenu()}
@@ -110,5 +125,6 @@ $('#ovBox').addEventListener('click',e=>{
   else if(a==='ready'){closeOv();Object.assign(cam,homeView(planSide));viewSide=planSide;ovDirty=true;hud()}
   else if(a==='help')help();
   else if(a==='exp')exportSaves();
+  else if(a==='prep')prepArmies();
   else if(a==='qhi'||a==='qlo'){setQ(a==='qhi'?'hi':'lo');fpsAcc=fpsN=0;b.dataset.r==='help'?help():mainMenu()}
 });
