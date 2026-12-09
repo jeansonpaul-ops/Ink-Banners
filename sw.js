@@ -1,5 +1,5 @@
 /* Ink & Banners : fonctionne hors ligne une fois installé */
-const CACHE='ink-v22';
+const CACHE='ink-v23';
 const FILES=[
   "./",
   "manifest.webmanifest",
@@ -11,6 +11,7 @@ const FILES=[
   "js/deroulement.js",
   "js/enligne.js",
   "js/figurines.js",
+  "js/guide.js",
   "js/hud.js",
   "js/ia.js",
   "js/menus.js",

@@ -62,6 +62,15 @@ async def page_test(b, url, vw, vh, r):
         r.check(await pg.evaluate("!!document.querySelector('.camp svg [data-prov]')"), "campagne %s / %s" % (cid, sid))
         await pg.evaluate("document.querySelector('[data-a=campsel]').click()")
         await pg.wait_for_timeout(250)
+    # bataille guidée : la carte d'entrée existe, la première consigne s'affiche, le pronostic se calcule
+    await pg.evaluate("mainMenu();document.querySelector('[data-a=quick]').click()")
+    await pg.wait_for_timeout(300)
+    r.check(await pg.evaluate("!!document.querySelector('.tuto-c')"), "carte « bataille guidée »")
+    await pg.evaluate("document.querySelector('.tuto-c').click()")
+    await pg.wait_for_timeout(800)
+    r.check("Étape 1" in await pg.evaluate("document.querySelector('#note').innerText"), "bataille guidée : étape 1")
+    r.check(await pg.evaluate("(()=>{const a=U.find(u=>u.side===0&&u.t==='yari'),e=U.find(u=>u.side===1&&u.t==='kiba');return odds(a,e,a).r>1})()"),
+            "pronostic : piquiers contre cavaliers favorables")
     # une bataille par faction
     for i, f in enumerate(FACS):
         foe = FACS[(i + 3) % len(FACS)]

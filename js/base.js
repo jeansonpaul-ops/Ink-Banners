@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s);
 /* rythme des batailles : TEMPO ralentit les pertes, les tirs et l'usure du combat ; MOVE ralentit les déplacements
    (effet d'une carte plus grande sans toucher aux cartes). 1 et 1 = rythme d'avant le 9 déc. 2026. */
-const BUILD='v22 · 10/12/2026';  /* mis à jour par tools/release.py */
+const BUILD='v23 · 10/12/2026';  /* mis à jour par tools/release.py */
 const TEMPO=.35,MOVE=.75;
 const WW=1600,WH=1000,TURN=6,dpr=Math.min(2,devicePixelRatio||1),GK=1.28,OK=.96;
 const FORM={ligne:'Ligne',colonne:'Colonne',carre:'Carré',disperse:'Dispersé'};

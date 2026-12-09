@@ -29,7 +29,7 @@ function tapAt(p){
   if(!canOrder()){sel=pick(p)||null;hud();ovDirty=true;return}
   const own=pick(p,mySide,true),en=pick(p,1-mySide);
   if(own){const now=performance.now();if(lastTap.id===own.id&&now-lastTap.t<380){own.path=[];own.target=null;float(own,'Ordre annulé','#1b1a17')}lastTap={id:own.id,t:now};if(!(grpOn()&&grp.includes(own)))grp=[];sel=own}
-  else if(en&&sel&&sel.side===mySide&&!sel.dead&&!sel.rout){for(const u of orderSet()){if(u.rout)continue;u.target=en;u.path=[];u.guard=false;u.ordT=T}float(sel,grpOn()?grp.length+' régiments à l’attaque':'À l’attaque',mySide?'#c2362b':'#1f3a6e')}
+  else if(en&&sel&&sel.side===mySide&&!sel.dead&&!sel.rout){for(const u of orderSet()){if(u.rout)continue;u.target=en;u.path=[];u.guard=false;u.ordT=T}if(grpOn())float(sel,grp.length+' régiments à l’attaque',mySide?'#c2362b':'#1f3a6e');else oddsFloat(sel,en)}
   else{sel=en||pick(p)||null;grp=[]}hud();ovDirty=true;
 }
 cv.addEventListener('pointerdown',e=>{
@@ -56,12 +56,13 @@ cv.addEventListener('pointermove',e=>{
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const ev of(evs.length?evs:[e])){const q=local(ev),p=toWorld(q.x,q.y),l=drawing.pts[drawing.pts.length-1],d=Math.hypot(p.x-l.x,p.y-l.y);
     if(d>=8&&d<400){const w=ev.pointerType==='pen'?4+(ev.pressure||.5)*16:10;drawing.pts.push({x:cl(p.x,34,WW-34),y:cl(p.y,34,WH-34),w:l.w*.6+w*.4});drawing.len+=d;ovDirty=true}}
+  drawTip(local(e));
 });
 function endPointer(e){
   if(mdrag){mdrag=null;return}
   if(e.pointerType==='touch'&&touches.has(e.pointerId)){touches.delete(e.pointerId);
     if(gest){if(gest.mode==='pan'&&gest.moved<10&&performance.now()-gest.t0<350&&touches.size===0)tapAt(toWorld(gest.sx,gest.sy));if(touches.size)gestStart();else gest=null;return}}
-  if(!drawing||e.pointerId!==drawing.id)return;const dr=drawing,u=dr.u;drawing=null;ovDirty=true;
+  if(!drawing||e.pointerId!==drawing.id)return;const dr=drawing,u=dr.u;drawing=null;ovDirty=true;$('#dtip').classList.remove('on');
   if(dr.len<25){tapAt(dr.p0);return}
   const P=dr.pts,a=P[0],end=P[P.length-1];
   if(!dr.startOn&&dr.len>160&&Math.hypot(end.x-a.x,end.y-a.y)<Math.max(70,dr.len*.14)){
@@ -72,7 +73,7 @@ function endPointer(e){
   for(const o of S){if(o.rout)continue;const dx=lead?o.x-lead.x:0,dy=lead?o.y-lead.y:0;
     let pts=(dr.startOn?P.slice(1):P).map(q=>({x:cl(q.x+dx,34,WW-34),y:cl(q.y+dy,34,WH-34),w:q.w}));
     o.path=pts;o.target=tg||null;if(tg)o.path.pop();o.guard=false;o.ordT=T}
-  sel=u;hud();
+  if(tg&&S.length===1)oddsFloat(u,tg,P.length>2?P[P.length-3]:u);sel=u;hud();
 }
 cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
 

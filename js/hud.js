@@ -18,7 +18,8 @@ function hud(){
   else if(!ovOn&&flow==='tbt'&&phase==='plan'&&turn===1&&!alive(mySide).some(u=>u.path.length||u.target))note='Trace les ordres de tes régiments, puis lance le tour.';
   if(net&&!net.host&&net.started&&performance.now()-net.lastSnap>6000&&phase!=='end')note='Connexion avec l’adversaire perdue… en attente.';
   if(qNoteT>T)note=qNote;
-  const gest=(!ovOn&&((flow==='rt'&&(!started||paused)&&!ended)||(flow==='tbt'&&phase==='plan'&&turn===1)))&&!sel;
+  const tn=!ovOn&&tutoNote();if(tn)note=tn;tipsCheck();
+  const gest=!(cfg&&cfg.tuto)&&(!ovOn&&((flow==='rt'&&(!started||paused)&&!ended)||(flow==='tbt'&&phase==='plan'&&turn===1)))&&!sel;
   const nk=note+'|'+gest;if($('#note').dataset.k!==nk){$('#note').dataset.k=nk;$('#note').innerHTML=note?`<div>${note}</div>${gest?`<div class="gs"><span>${ICO.pen}Stylet : tracer un chemin</span><span>${ICO.tap}Toucher un ennemi : attaquer</span><span>${ICO.two}Deux doigts : zoom et rotation</span></div>`:''}`:''}
   $('#note').style.display=note?'':'none';
   renderBar();renderCard();
@@ -62,7 +63,7 @@ function renderBar(){
     ub.innerHTML=list.map(u=>{const Y=ST(u);return`<div class="uc" data-u="${u.id}" role="button" aria-pressed="false">${badgeU(u.t,u.side)}<span class="um"><b data-k="n"></b><em data-k="w"></em></span><span class="un">${Y.n}</span><span class="ubars"><span title="Hommes">${PIC('vie')}${bar(u.side?'var(--ver)':'var(--ind)',u.hp/u.max,'hp')}</span><span title="Moral">${PIC('moral')}${bar('var(--gold)',cl(u.mor,0,100)/100,'mo')}</span></span><span class="rk"></span></div>`}).join('')}
   for(const u of list){const el=ub.querySelector(`[data-u="${u.id}"]`);if(!el)continue;
     const Y=ST(u),gone=u.dead||u.fled,w=stateWord(u),on=sel===u||grp.includes(u),cls=gone?'dead':u.rout?'rout':u.en.length?'fight':u.fat>=55?'tired':'';
-    for(const c of['dead','rout','fight','tired'])el.classList.toggle(c,c===cls);el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);
+    for(const c of['dead','rout','fight','tired'])el.classList.toggle(c,c===cls);el.classList.toggle('sel',on);el.classList.toggle('shaky',!gone&&!u.rout&&u.mor<30&&started);el.setAttribute('aria-pressed',on);
     el.setAttribute('aria-label',`${Y.n}, ${gone?'':u.n+' hommes, '}${w}`);
     const nb=el.querySelector('[data-k="n"]'),n=gone?0:u.n;if(nb.dataset.v!==undefined&&n<+nb.dataset.v)flash(el);tweenNum(nb,n);nb.style.display=gone?'none':'';
     const we=el.querySelector('[data-k="w"]');if(we.textContent!==w)we.textContent=w;

@@ -25,7 +25,7 @@ function chargeFx(x,y){dust(x,y,10);inkBurst(x,y,12);SFX.charge()}
 /* ---------- moral, fatigue, général ---------- */
 function generalOf(side){return U.find(u=>u.t==='taisho'&&u.side===side&&!u.dead&&!u.fled)}
 function inAura(u){const g=generalOf(u.side);return g&&g!==u&&D(g,u)<AURA*(g.ab.inspT>0?1.4:1)?g:null}
-function rout(u){if(u.rout)return;u.rout=true;u.mor=0;u.path=[];u.target=null;u.guard=false;float(u,'Déroute','#7a5a1a');SFX.horn();for(const f of alive(u.side))if(f!==u&&D(f,u)<AURA)f.mor-=12;if(sel===u&&u.side===mySide){} }
+function rout(u){if(u.rout)return;u.rout=true;u.mor=0;u.path=[];u.target=null;u.guard=false;float(u,'Déroute','#7a5a1a');if(u.side===mySide&&flow==='rt')tip('rout','Un régiment fuit : touche ton général puis « Ralliement » pour ramener les fuyards proches.');SFX.horn();for(const f of alive(u.side))if(f!==u&&D(f,u)<AURA)f.mor-=12;if(sel===u&&u.side===mySide){} }
 function morale(u,dt){
   if(u.dmg>0)u.mor-=u.dmg/u.max*100*1.5*(ST(u).fearless?.3:1);
   for(const e of u.en)if(ST(e).fear&&!ST(u).fearless)u.mor-=4*dt*TEMPO;
