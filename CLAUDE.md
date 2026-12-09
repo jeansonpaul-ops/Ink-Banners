@@ -34,6 +34,13 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
   - Barre des régiments : cartes souples (94 à 176 px) qui tiennent toutes à l'écran ; effectif et état, nom sur deux lignes, barres hommes et moral légendées par leurs pictos ; fondu à droite si elles débordent.
   - **Lasso au stylet** : un trait qui part d'un endroit vide et se referme autour de régiments les choisit tous (`grp`, `inPoly`). Fiche de groupe (`groupCard`) : formation et allure pour tous. Un chemin tracé depuis l'un d'eux est suivi par tous en gardant leur écart ; toucher un ennemi les envoie tous à l'attaque. Toucher un autre régiment ou le vide défait le groupe.
   - Fin de bataille : page de chronique (`finish`, classe `.fin`) avec sceau qui frappe (animation coupée si « animations réduites »), une phrase de chroniqueur et le registre des deux armées régiment par régiment.
+- **Mouvement (9 déc. 2026)** : une seule courbe `cubic-bezier(.22,1,.36,1)` ; 160 ms pour les retours au toucher, 240 ms pour la fiche, 400 ms pour les écrans. Tout est coupé si « animations réduites » (`RM()` côté JS, règle CSS globale).
+  - La barre des régiments et la fiche ne sont plus reconstruites à chaque `hud()` (4 fois par seconde) : construites une fois (`barKey`, `cardKey`), puis mises à jour en place. Les barres glissent (`bar()` contient un `<b>` mis à l'échelle par `--v`, helper `setBar`), les effectifs défilent (`tweenNum`, avancé par `stepNums` dans la boucle), une perte fait clignoter la carte en vermillon (`flash`).
+  - Fiche : entre et sort en glissant (`.card.on` / `.card.out`), le contenu se fond quand on change de régiment (`#cInfo.swap`).
+  - Toucher une carte de la barre : la caméra glisse vers le régiment s'il est hors champ et un cercle de cire s'étend autour de lui (`pingUnit`, `#ping`).
+  - Ordre scellé : l'encre fraîche brille puis sèche (0,55 s, `u.ordT`) et une goutte de cire est frappée au bout du chemin.
+  - Lancement : bannière « La bataille commence » et légère avancée de la caméra. Fin : arrêt sur image, recul de la caméra (1,1 s) puis la chronique monte (`ovTok` évite qu'un autre écran soit écrasé).
+  - Écrans (`showOv`) : fondu du fond à l'ouverture, montée du parchemin à chaque changement. Boussole : le menu s'ouvre en fondu depuis le bouton, l'aiguille suit l'orientation de la caméra.
 
 ## Kit pictos (dans `assets/pictos/`, intégré le 6 déc. 2026)
 - `manifest.json` : correspondance kit → unités du jeu (faction, type `taisho/yari/samu/yumi/teppo/kiba`).
