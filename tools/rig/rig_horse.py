@@ -121,6 +121,14 @@ for o in meshes:
         tleg = np.clip((belly + 0.03 - z) / 0.06, 0, 1) * (dl < 0.09)
         names = body + legs
         W = np.concatenate([Wb * (1 - tleg)[:, None], Wl * tleg[:, None]], 1)
+        if c.get("rider_zmin") is not None:
+            # cavalier fondu dans la pièce du cheval : au-dessus de rider_zmin il est rigide sur la selle
+            oz = (np.linalg.inv(np.array(NORM)) @ np.c_[P, np.ones(len(P))].T).T[:, 2]
+            ox = (np.linalg.inv(np.array(NORM)) @ np.c_[P, np.ones(len(P))].T).T[:, FI]
+            rx = c.get("rider_x", [-9, 9])
+            tr = np.clip((oz - c["rider_zmin"]) / 0.04, 0, 1) * ((ox > rx[0]) & (ox < rx[1]))
+            names = names + ["saddle"]
+            W = np.concatenate([W * (1 - tr)[:, None], tr[:, None]], 1)
     elif p in c["tail_parts"]:
         names = ["tail", "hips"]
         W = weights(P, names)

@@ -6,7 +6,9 @@ const W := 2400
 const H := 1100
 
 # type, animation, instant (fraction), décalage de rotation
-const ERAS := {"japon": "Japon, époque Sengoku (vers 1560)", "mongols": "Empire mongol, XIIIe siècle"}
+const ERAS := {"japon": "Japon, époque Sengoku (vers 1560)", "mongols": "Empire mongol, XIIIe siècle", "vikings": "Scandinavie, âge des Vikings (IXe–XIe siècle)"}
+## pose propre à un clan quand la pose commune cache l’arme (anim, instant, rotation)
+const POSE_FAC := {"vikings": {"samu": ["chop", 0.25, 1.1], "kiba": ["slash", 0.12, -0.6]}}
 const LINEUP := [
 	["yumi", "fire|run", 0.45, -0.5],
 	["teppo", "shoot|pitch", 0.4, 0.3],
@@ -88,19 +90,23 @@ func _init() -> void:
 	var x := 0.0
 	for i in LINEUP.size():
 		if i > 0:
-			var m1: bool = types[LINEUP[i - 1][0]].has("mount")
-			var m2: bool = types[LINEUP[i][0]].has("mount")
+			var m1: bool = _mounted(types[LINEUP[i - 1][0]])
+			var m2: bool = _mounted(types[LINEUP[i][0]])
 			x += 2.75 if (m1 or m2) else 1.95
 		xs.append(x)
 	var anchors := []
 	for i in LINEUP.size():
-		var e: Array = LINEUP[i]
+		var e: Array = LINEUP[i].duplicate()
 		var t: String = e[0]
+		var ov: Dictionary = POSE_FAC.get(fac, {})
+		if ov.has(t):
+			e = [t] + ov[t]
+			e = [e[0], e[1], e[2], e[3]]
 		var path := "res://units/%s-%s.glb" % [fac, t]
 		if not ResourceLoader.exists(path):
 			continue
 		var st: Dictionary = types[t]
-		var mounted := st.has("mount")
+		var mounted := _mounted(st)
 		var fig_h := 2.75 if mounted else 1.85
 		var holder := Node3D.new()
 		vp.add_child(holder)
@@ -153,7 +159,7 @@ func _init() -> void:
 		var t: String = a[0]
 		var p: Vector3 = a[1]
 		var st: Dictionary = types[t]
-		var sp := cam.unproject_position(p + Vector3(0, -0.15, 1.2 if st.has("mount") else 0.2))
+		var sp := cam.unproject_position(p + Vector3(0, -0.15, 1.2 if _mounted(st) else 0.2))
 		var name_s: String = fdat.get("units", {}).get(t, {}).get("n", st["n"])
 		var kan: String = st.get("g", "")
 		var n := int(st["cols"]) * int(st["rows"])
@@ -187,3 +193,7 @@ func _label_c(layer: CanvasLayer, txt: String, f: Font, size: int, col: Color, c
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(420, size * 1.4)
 	l.position = Vector2(center.x - 210, center.y)
+
+
+static func _mounted(st: Dictionary) -> bool:
+	return st.get("mount") != null and st.get("mount", "") != ""
