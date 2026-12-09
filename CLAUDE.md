@@ -33,7 +33,7 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - Pictos de commandes : `i/<nom>.webp` (helper `PIC(nom)`) pour Tenir, Courir, Ralliement, Inspiration, l'ordre, les PV, le moral, les munitions, la vitesse, le son, « Commencer », et les sceaux victoire / défaite / attaque / paramètres.
 - Le champ de bataille 3D n'affiche aucun picto : la lisibilité passe avant tout.
 
-## Figurines 3D (dans `assets/figs/`, intégrées le 6 déc. 2026)
+## Figurines 3D statiques (dans `assets/figs/`, intégrées le 6 déc. 2026 ; secours et Carthage depuis le 9 déc.)
 - Source : 42 GLB détaillés (16 000 à 56 000 triangles, statiques, version indigo seulement). Conversion par `figs.py` (hors dépôt) : socle retiré, allègement pièce par pièce, couleurs par sommet (sRGB) et masque `TEAM_COLOR`.
 - Deux niveaux de détail par unité : `<faction>-<type>.bin` (proche, environ 1 900 à 6 200 triangles) et `-lo.bin` (lointain, environ 700 à 1 500). `figs.json` donne le nombre de sommets et d'index.
 - Affichage : `figPrepare()` (appelé par `applyFactions`) télécharge les fichiers en parallèle et crée un maillage instancié par (faction, type, côté, niveau). `drawSoldiers()` choisit le niveau selon la distance à la caméra (`FIG_NEAR`). La couleur d'équipe vient de `COL.side[côté]`, et les autres couleurs sont éclaircies par `FIG_GAIN`.
@@ -41,6 +41,19 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - **Mode « Simple »** et fichiers absents : retour automatique aux soldats procéduraux d'origine. Le passage automatique en « Simple » quand le jeu ralentit reste actif.
 - Les portraits (fiche, recrutement, Règles) sont regénérés avec les figurines dès qu'elles sont chargées.
 - Débogage : `EBfig()` dans la console.
+
+## Figurines Tripo animées (dans `assets/figs3/`, intégrées le 9 déc. 2026)
+- Source : les 36 unités Tripo du prototype Godot (6 factions : Japon, Mongols, Rome, Vikings, Gaulois, Chevaliers), texturées, riggées et animées. **Carthage n'en a pas encore** et garde les figurines de `assets/figs/`.
+- Cuisson : `tools/web/bake_figs.py` (dépôt Godot, branche `godot`). Usage : `python3 bake_figs.py <dossier units> <sortie> [clés]`. Pour chaque unité : `<clé>.geo.bin` (2 niveaux : environ 2 600 et 950 triangles), `<clé>.anim.bin` (poses en demi-flottants), `<clé>.webp` (texture 512 px). `figs3.json` liste les clips `idle`, `run`, `melee` ou `shoot`, et `fall`.
+- Affichage (`f3Prepare`, `f3Mat`, `f3Frame`) : texture d'animation lue dans le shader (WebGL2 requis, sinon retour aux anciennes figurines). Un maillage instancié par (unité, côté, niveau). Les figurines priment sur `assets/figs/` dès qu'elles sont chargées.
+- Couleur d'équipe : la texture est éclaircie (`F3_GAIN`) puis teintée à `F3_TEAM` (38 %) vers la couleur du côté, à luminance constante. Ne pas descendre sous ~30 % : en bataille miroir (Japon contre Japon), c'est la seule différence entre les deux armées.
+- Les morts jouent le clip `fall` (accéléré à 1,3 s max) puis restent au sol (`F3.dead`, niveau lointain). Les anciennes capsules ne servent plus qu'en mode Simple, pour Carthage et pour les éléphants.
+- Débogage : `EBf3()` dans la console.
+- Les piquiers chevaliers tiennent leur pique en travers au repos : c'est l'animation Tripo, identique dans la version Godot.
+
+## Décors Tripo (dans `assets/decor3/`, intégrés le 9 déc. 2026)
+- 10 modèles : `chene-1..3`, `sapin-1..2`, `buisson-1..2`, `rochers-1..2`, `muret-1`. Cuisson par `tools/web/bake_decor.py` (dépôt Godot) : base centrée, hauteur 1, texture WebP.
+- `d3Load()` les charge au démarrage. `buildScenery()` les utilise s'ils sont prêts (sinon, anciens arbres géométriques) : sapins et chênes dans les forêts, buissons, un tiers des buissons remplacés par des rochers, murets le long de la route. Teintes par type dans `D3_TINT` ; neige : teinte éclaircie.
 
 ## Fichiers du kit (dans `assets/brand/`, en WebP)
 | Fichier | Contenu | Usage prévu | Limites |

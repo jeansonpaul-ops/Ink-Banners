@@ -15,3 +15,4 @@ Sur iPad, ouvre le lien dans Safari, puis Partager → « Sur l'écran d'accueil
 - Cheval « Horse » par Quaternius, domaine public (CC0), via poly.pizza
 - Éléphant « Elephant » par elkiotbear, Creative Commons Attribution (CC BY), via poly.pizza
 - Moteur 3D three.js (MIT), textures ambientCG (CC0)
+- Figurines animées et décors (arbres, buissons, rochers, murets) générés avec Tripo AI
