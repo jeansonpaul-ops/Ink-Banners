@@ -211,8 +211,90 @@ func _append(target: ArrayMesh, src: PrimitiveMesh, xf: Transform3D, mat: Materi
 	target.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	target.surface_set_material(target.get_surface_count() - 1, mat)
 
+## Décors 3D (Tripo) : chaque fichier est une variante ; hauteur 1, base au sol.
+const DECOR := {
+	"chene": ["res://decor/decor-chene-1.glb", "res://decor/decor-chene-2.glb", "res://decor/decor-chene-3.glb"],
+	"sapin": ["res://decor/decor-sapin-1.glb", "res://decor/decor-sapin-2.glb"],
+	"rochers": ["res://decor/decor-rochers-1.glb", "res://decor/decor-rochers-2.glb"],
+	"buisson": ["res://decor/decor-buisson-1.glb", "res://decor/decor-buisson-2.glb"],
+	"muret": ["res://decor/decor-muret-1.glb"],
+}
+
+## Correction de teinte par essence : les textures Tripo sortent trop claires (chênes)
+## ou cyan (sapins) sous la lumière chaude du champ de bataille.
+const DECOR_TINT := {
+	"chene": Color(0.62, 0.74, 0.52),
+	"sapin": Color(0.55, 0.62, 0.34),
+	"rochers": Color(0.92, 0.88, 0.76),
+	"buisson": Color(0.85, 0.9, 0.8),
+	"muret": Color(0.9, 0.88, 0.82),
+}
+
+func _decor_meshes(kind: String) -> Array:
+	var out := []
+	for path in DECOR[kind]:
+		if not ResourceLoader.exists(path):
+			continue
+		var sc: Node = load(path).instantiate()
+		var mi: MeshInstance3D = sc.find_child("*", true, false) as MeshInstance3D
+		if mi == null:
+			for c in sc.find_children("*", "MeshInstance3D", true, false):
+				mi = c
+				break
+		if mi != null and mi.mesh != null:
+			var m: Mesh = mi.mesh.duplicate()
+			for si in m.get_surface_count():
+				var src := m.surface_get_material(si)
+				if src == null:
+					src = mi.get_active_material(si)
+				if src is StandardMaterial3D:
+					var mat: StandardMaterial3D = src.duplicate()
+					mat.albedo_color = mat.albedo_color * DECOR_TINT.get(kind, Color.WHITE)
+					mat.roughness = maxf(mat.roughness, 0.85)
+					mat.metallic = 0.0
+					m.surface_set_material(si, mat)
+			out.append(m)
+		sc.free()
+	return out
+
+## Une MultiMesh par variante. items : [indice de variante, Transform3D]
+func _scatter(meshes: Array, items: Array, shadows := true, vis_end := 0.0) -> void:
+	var per := []
+	for m in meshes:
+		per.append([])
+	for it in items:
+		per[it[0]].append(it[1])
+	for m in meshes.size():
+		if per[m].is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[m]
+		mm.instance_count = per[m].size()
+		for i in per[m].size():
+			mm.set_instance_transform(i, per[m][i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		if not shadows:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if vis_end > 0.0:
+			mmi.visibility_range_end = vis_end
+			mmi.visibility_range_end_margin = 15.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mmi)
+
+func _ground_xf(p: Vector2, yaw: float, sc: Vector3, sink: float) -> Transform3D:
+	# légèrement penché selon la pente pour ne pas flotter sur les flancs
+	var n := normal_at(p.x, p.y)
+	var up := Vector3.UP.lerp(n, 0.5).normalized()
+	var b := Basis(Vector3.UP, yaw)
+	var tilt := Basis(Quaternion(Vector3.UP, up))
+	return Transform3D((tilt * b).scaled(sc), Vector3(p.x, height(p.x, p.y) - sink, p.y))
+
 func _build_trees(rng: RandomNumberGenerator) -> void:
-	var meshes := _tree_meshes()
+	var oaks := _decor_meshes("chene")
+	var firs := _decor_meshes("sapin")
+	var old_meshes := _tree_meshes() if (oaks.is_empty() or firs.is_empty()) else []
 	var spots := []
 	# bosquets en bordure et sur les flancs, jamais dans les zones de déploiement
 	var groves := []
@@ -224,56 +306,105 @@ func _build_trees(rng: RandomNumberGenerator) -> void:
 			1: c = Vector2(rng.randf_range(-EXT.x + 20, EXT.x - 20), rng.randf_range(HALF.y + 6, EXT.y - 15))
 			2: c = Vector2(rng.randf_range(-EXT.x + 15, -HALF.x - 4), rng.randf_range(-EXT.y + 20, EXT.y - 20))
 			3: c = Vector2(rng.randf_range(HALF.x + 4, EXT.x - 15), rng.randf_range(-EXT.y + 20, EXT.y - 20))
-		groves.append([c, rng.randf_range(12, 30)])
+		# chaque bosquet a son essence dominante (feuillus en plaine, résineux sur les bords)
+		groves.append([c, rng.randf_range(12, 30), rng.randf_range(0.2, 0.85)])
 	# deux petits bois sur le champ, au centre-gauche et au centre-droit
-	groves.append([Vector2(rng.randf_range(-140, -95), rng.randf_range(-20, 20)), 11.0])
-	groves.append([Vector2(rng.randf_range(95, 140), rng.randf_range(-20, 20)), 9.0])
+	groves.append([Vector2(rng.randf_range(-140, -95), rng.randf_range(-20, 20)), 11.0, 0.8])
+	groves.append([Vector2(rng.randf_range(95, 140), rng.randf_range(-20, 20)), 9.0, 0.8])
 	var per := 22 if quality == 1 else 12
+	if OS.has_feature("mobile"):
+		per = mini(per, 16)
+	var items_oak := []
+	var items_fir := []
+	var bush_spots := []
 	for g in groves:
 		for k in per:
 			var a := rng.randf() * TAU
 			var r: float = sqrt(rng.randf()) * g[1]
 			var p: Vector2 = g[0] + Vector2(cos(a), sin(a)) * r
-			spots.append(p)
-	var buckets := [[], []]
+			var yaw := rng.randf() * TAU
+			if rng.randf() < g[2]:
+				var h := rng.randf_range(5.5, 8.5)
+				items_oak.append([rng.randi() % maxi(oaks.size(), 1), _ground_xf(p, yaw, Vector3(h, h * rng.randf_range(0.9, 1.1), h), 0.08 * h)])
+			else:
+				var h := rng.randf_range(7.5, 12.0)
+				items_fir.append([rng.randi() % maxi(firs.size(), 1), _ground_xf(p, yaw, Vector3(h, h, h), 0.05 * h)])
+		# lisière : buissons autour du bosquet
+		for k in int(per * 0.4):
+			var a := rng.randf() * TAU
+			bush_spots.append(g[0] + Vector2(cos(a), sin(a)) * g[1] * rng.randf_range(0.85, 1.2))
+	if old_meshes.is_empty():
+		_scatter(oaks, items_oak)
+		_scatter(firs, items_fir)
+	else:
+		_scatter([old_meshes[1]], items_oak.map(func(it): return [0, it[1].scaled_local(Vector3.ONE / 7.0)]))
+		_scatter([old_meshes[0]], items_fir.map(func(it): return [0, it[1].scaled_local(Vector3.ONE / 9.0)]))
+	_build_bushes(rng, bush_spots)
+	_build_walls(rng)
+
+func _build_bushes(rng: RandomNumberGenerator, spots: Array) -> void:
+	var bushes := _decor_meshes("buisson")
+	if bushes.is_empty():
+		return
+	# quelques buissons isolés sur les flancs du champ, hors des couloirs de déploiement
+	for k in 40:
+		var x := rng.randf_range(-EXT.x + 15, EXT.x - 15)
+		var z := rng.randf_range(-EXT.y + 15, EXT.y - 15)
+		if absf(z) < HALF.y + 4 and absf(x) < HALF.x - 20 and absf(z) > 30:
+			z = signf(z) * rng.randf_range(HALF.y + 6, EXT.y - 15)
+		spots.append(Vector2(x, z))
+	var items := []
 	for p in spots:
-		buckets[0 if rng.randf() < 0.55 else 1].append(p)
-	for m in 2:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = meshes[m]
-		mm.instance_count = buckets[m].size()
-		for i in buckets[m].size():
-			var p: Vector2 = buckets[m][i]
-			var s := rng.randf_range(0.8, 1.35)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), Vector3(p.x, height(p.x, p.y) - 0.2, p.y)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		add_child(mmi)
+		var w := rng.randf_range(2.2, 4.0)
+		items.append([rng.randi() % bushes.size(), _ground_xf(p, rng.randf() * TAU, Vector3(w, w * rng.randf_range(0.8, 1.3), w * rng.randf_range(0.8, 1.1)), 0.04 * w)])
+	_scatter(bushes, items, false, 160.0 if quality == 1 else 90.0)
+
+## Murets et clôtures en ligne, hors du champ jouable (les troupes ne s'y heurtent pas).
+func _build_walls(rng: RandomNumberGenerator) -> void:
+	var walls := _decor_meshes("muret")
+	if walls.is_empty():
+		return
+	var items := []
+	for k in 7:
+		var c := Vector2.ZERO
+		if rng.randf() < 0.5:
+			c = Vector2(rng.randf_range(-EXT.x + 40, EXT.x - 40), signf(rng.randf() - 0.5) * rng.randf_range(HALF.y + 12, EXT.y - 30))
+		else:
+			c = Vector2(signf(rng.randf() - 0.5) * rng.randf_range(HALF.x + 10, EXT.x - 30), rng.randf_range(-EXT.y + 40, EXT.y - 40))
+		var dir := rng.randf() * TAU
+		var seg := rng.randi_range(2, 5)
+		var L := 9.0
+		for s in seg:
+			# la ligne serpente un peu d'un segment à l'autre
+			dir += rng.randf_range(-0.25, 0.25)
+			var p := c + Vector2(cos(dir), sin(dir)) * L * (s - seg * 0.5)
+			var xf := _ground_xf(p, -dir + rng.randf_range(-0.05, 0.05), Vector3(L * 1.04, 6.0, 5.0), 0.15)
+			if rng.randf() < 0.5:
+				xf.basis = xf.basis * Basis(Vector3.UP, PI)
+			items.append([0, xf])
+	_scatter(walls, items)
 
 func _build_rocks(rng: RandomNumberGenerator) -> void:
-	var rock := SphereMesh.new()
-	rock.radial_segments = 6
-	rock.rings = 3
-	rock.radius = 1.0
-	rock.height = 1.3
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#8a8276")
-	mat.roughness = 1.0
-	rock.material = mat
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = rock
+	var rocks := _decor_meshes("rochers")
 	var n := 70
-	mm.instance_count = n
+	var items := []
 	for i in n:
 		var x := rng.randf_range(-EXT.x + 15, EXT.x - 15)
 		var z := rng.randf_range(-EXT.y + 15, EXT.y - 15)
 		if absf(z) > 40 and absf(z) < HALF.y + 4 and absf(x) < HALF.x:
 			z = signf(z) * rng.randf_range(HALF.y + 6, EXT.y - 15)
-		var s := rng.randf_range(0.3, 1.4)
-		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * rng.randf_range(0.8, 1.6), s * 0.7, s))
-		mm.set_instance_transform(i, Transform3D(b, Vector3(x, height(x, z) - 0.1 * s, z)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	add_child(mmi)
+		var s := rng.randf_range(1.0, 3.6)
+		items.append([0 if rocks.is_empty() else rng.randi() % rocks.size(), _ground_xf(Vector2(x, z), rng.randf() * TAU, Vector3(s * rng.randf_range(0.9, 1.3), s * rng.randf_range(0.7, 1.05), s), 0.06 * s)])
+	if not rocks.is_empty():
+		_scatter(rocks, items)
+		return
+	var rock := SphereMesh.new()
+	rock.radial_segments = 6
+	rock.rings = 3
+	rock.radius = 0.5
+	rock.height = 0.65
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#8a8276")
+	mat.roughness = 1.0
+	rock.material = mat
+	_scatter([rock], items)

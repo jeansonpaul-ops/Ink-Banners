@@ -458,6 +458,22 @@ func _autotest() -> void:
 		await _closeup_type(out, close_t)
 		get_tree().quit()
 		return
+	if args.has("--terrain"):
+		# vues de contrôle du décor : vue large, lisière de bois, flanc du champ
+		var views := [[Vector3(0, 0, 0), 150.0, 38.0, 0.0], [Vector3(-120, 0, 0), 45.0, 22.0, 0.6],
+			[Vector3(0, 0, -115), 55.0, 18.0, 0.2], [Vector3(175, 0, 60), 60.0, 20.0, -0.9]]
+		for k in views.size():
+			var v: Array = views[k]
+			var c: Vector3 = v[0]
+			c.y = battle.terrain.height(c.x, c.z)
+			battle.cam.focus(c, v[1])
+			battle.cam.pitch = deg_to_rad(v[2])
+			battle.cam.yaw = v[3]
+			battle.cam.snap()
+			for i in 4: await get_tree().process_frame
+			await _shot(out + "/terrain_%d.png" % k)
+		get_tree().quit()
+		return
 	if args.has("--closeup"):
 		var s: Regiment = battle.regs[2]
 		battle.ai_sides = [1]

@@ -1,0 +1,17 @@
+# Smart Mesh decor (task ids, 4 variants each)
+oak 8a23924a-189c-482a-8860-725878e2f7b9
+fir fc06ce65-710f-4189-88e3-ad27a1d40bd9
+rocks 431d93ea-036c-448a-8675-1bb19a66dfc7
+bush 9bcbb065-2033-4289-9e1b-2418ec5c1791
+wall 0a7afc73-5e30-4c20-8870-54dae3395d66
+# variantes texturées retenues -> nom d'export
+bfa158ea-d83e-4c8c-b42c-fbc0e0b166dd decor-chene-1
+0a5b8758-5748-447c-aa15-a1d5e2af1fa2 decor-chene-2
+03b36f27-62ac-48d5-ae35-1f09b1632487 decor-chene-3
+b4f2dff0-5973-472f-a1e7-d06c947cd302 decor-sapin-1
+cd07161f-c49d-40d8-9611-479c7c6b97ea decor-sapin-2
+431d93ea-036c-448a-8675-1bb19a66dfc7 decor-rochers-1
+91af4d96-eb99-4b6a-acc6-2767a373f458 decor-rochers-2
+2d7c3c23-4cbe-4dff-b717-dee62fc00fe9 decor-buisson-1
+3a76fbf1-f106-4734-86d2-2e11d787d1e7 decor-buisson-2
+4bda003e-7c71-433d-a113-4ca1d5b8deb2 decor-muret-1
