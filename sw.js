@@ -1,8 +1,25 @@
 /* Ink & Banners : fonctionne hors ligne une fois installé */
-const CACHE='ink-v20';
+const CACHE='ink-v22';
 const FILES=[
   "./",
   "manifest.webmanifest",
+  "js/armees.js",
+  "js/base.js",
+  "js/campagne.js",
+  "js/campagnes.js",
+  "js/commandes.js",
+  "js/deroulement.js",
+  "js/enligne.js",
+  "js/figurines.js",
+  "js/hud.js",
+  "js/ia.js",
+  "js/menus.js",
+  "js/rendu.js",
+  "js/scene.js",
+  "js/simulation.js",
+  "js/sons.js",
+  "js/terrain.js",
+  "js/unites.js",
   "assets/brush.webp",
   "assets/gold-leaf.jpg",
   "assets/three.min.js",

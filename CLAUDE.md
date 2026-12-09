@@ -6,7 +6,10 @@
 - Campagne au tour par tour + batailles en temps réel. Campagnes : Japon (Kyōto, invasions mongoles), guerre des Gaules, siège de Paris. Mode bataille libre (trésor, recrutement, météo).
 - **Carthage et la campagne Hannibal sont retirées du jeu depuis le 9 déc. 2026**, en attendant leurs modèles Tripo. Les fichiers `carthage-*` restent dans `assets/` mais ne sont plus chargés ni mis en cache ; la définition complète est dans l'historique git (commit `6d4dd7a`). Six factions jouables.
 - **Rythme des batailles** : constantes `TEMPO` (0,35 : pertes, tirs, usure et peur au contact) et `MOVE` (0,75 : déplacements) en tête du script. Les charges gardent 70 % de leur choc. Mesuré en simulation IA contre IA : 50 % de pertes vers 45 s au lieu de 25 s, fin de bataille vers 2 min 30 au lieu de 1 min 20. Le bouton de vitesse propose aussi ×½.
-- Fichiers : `index.html` (tout le jeu), `sw.js` (cache hors ligne, constante `CACHE`), `manifest.webmanifest`, `assets/`, `icons/`.
+- Fichiers : `index.html` (HTML et tout le CSS), `js/` (le code, découpé le 10 déc. 2026), `sw.js` (cache hors ligne, constante `CACHE`), `manifest.webmanifest`, `assets/`, `icons/`, `tools/release.py`, `tests/smoke.py`.
+- **Code (`js/`)** : scripts classiques chargés dans l'ordre par `index.html`, qui partagent leurs constantes globales (pas de modules ES, pas de compilation). Données : `unites.js` (TY, FACTIONS), `campagnes.js` (CAMPS). Logique : `base.js` (outils, constantes, `BUILD`, `TEMPO`/`MOVE`), `terrain.js`, `sons.js`, `scene.js`, `figurines.js` (figs et figs3), `armees.js`, `simulation.js`, `ia.js`, `deroulement.js` (fin, chronique), `campagne.js` (sauvegardes, carte), `enligne.js`, `menus.js`, `hud.js` (bandeau, barre, fiche), `commandes.js` (caméra, saisie, lasso, calque des ordres), `rendu.js` (boucle, démarrage). Attention : un appel fait au chargement d'un fichier ne voit que les fichiers déjà chargés.
+- **Mise en ligne** : `python3 tools/release.py --test` régénère la liste du cache (`sw.js`), incrémente `CACHE` et le numéro de version affiché dans Règles (`BUILD`), puis lance le test de fumée. Le même test tourne sur GitHub Actions à chaque envoi. Ne plus éditer la liste `FILES` de `sw.js` à la main.
+- **Sauvegardes** : version 3 (`SAVE_V`). Une sauvegarde d'une ancienne carte est convertie (`migrateCamp`), jamais écrasée ; si elle est illisible, l'original est gardé sous `<clé>-ancienne-<date>`. Pour renommer une province, ajouter `renamed:{ancienne:'nouvelle'}` à la campagne. Export et import de toutes les parties dans Règles › Sauvegardes.
 - Cible principale : iPad + Apple Pencil, Safari, installé sur l'écran d'accueil, **hors ligne**.
 
 ## Identité visuelle (adoptée le 6 déc. 2026 : chronique héraldique)
@@ -94,7 +97,7 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - Le style héraldique est européen, alors que les campagnes sont aussi japonaises, gauloises ou carthaginoises.
 
 ## Règles d'intégration
-1. Tout nouveau fichier dans `assets/brand/` doit être ajouté au tableau `FILES` de `sw.js`, **et la constante `CACHE` doit être incrémentée**. Sinon l'iPad garde l'ancienne version hors ligne.
+1. Avant toute mise en ligne, lancer `python3 tools/release.py --test` : il ajoute les nouveaux fichiers au cache et incrémente `CACHE`. Sinon l'iPad garde l'ancienne version hors ligne.
 2. Préférer le **WebP** (Safari iPadOS le gère). Garder les images d'UI sous ~600 Ko.
 3. Interactions pensées **stylet / doigt d'abord** : pas d'effet qui dépend uniquement du survol.
 4. Textes de l'UI en HTML/CSS, jamais incrustés dans les images.

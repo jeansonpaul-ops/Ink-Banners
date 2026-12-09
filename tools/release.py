@@ -7,7 +7,7 @@
   python3 tools/release.py --test     idem que sans option, puis lance tests/smoke.py
 
 Règles du cache :
-  - tout ce qui est dans assets/ et icons/ est mis en cache, sauf les fichiers carthage-*
+  - tout ce qui est dans js/, assets/ et icons/ est mis en cache, sauf les fichiers carthage-*
     (faction retirée), pictos/manifest.json et les pictos de commande que index.html n'utilise pas ;
   - les fichiers des dossiers listés dans LAZY ne sont pas préchargés à l'installation :
     le service worker les garde au premier usage (voir sw.js).
@@ -19,9 +19,9 @@ LAZY = ()  # rempli à l’étape « hors ligne progressif »
 
 
 def asset_files():
-    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    html = "".join(open(os.path.join(dp, f), encoding="utf-8").read() for dp, _, fs in os.walk(os.path.join(ROOT, "js")) for f in fs) + open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     out = []
-    for top in ("assets", "icons"):
+    for top in ("js", "assets", "icons"):
         for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
             dn.sort()
             for f in sorted(fn):
@@ -55,12 +55,12 @@ def write_sw(core, lazy, bump):
 
 
 def write_build(n):
-    p = os.path.join(ROOT, "index.html")
+    p = os.path.join(ROOT, "js", "base.js")
     s = open(p, encoding="utf-8").read()
     tag = "v%d · %s" % (n, datetime.date.today().strftime("%d/%m/%Y"))
     s2 = re.sub(r"const BUILD='[^']*';", "const BUILD='%s';" % tag, s)
     if s2 == s and "const BUILD=" not in s:
-        sys.exit("index.html : constante BUILD introuvable")
+        sys.exit("js/base.js : constante BUILD introuvable")
     open(p, "w", encoding="utf-8").write(s2)
     return tag
 
