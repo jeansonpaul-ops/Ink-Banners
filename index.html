@@ -445,12 +445,15 @@ button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
 <script>
 {
 const $=s=>document.querySelector(s);
+/* rythme des batailles : TEMPO ralentit les pertes, les tirs et l'usure du combat ; MOVE ralentit les déplacements
+   (effet d'une carte plus grande sans toucher aux cartes). 1 et 1 = rythme d'avant le 9 déc. 2026. */
+const TEMPO=.35,MOVE=.75;
 const WW=1600,WH=1000,TURN=6,dpr=Math.min(2,devicePixelRatio||1),GK=1.28,OK=.96;
 const TY={
   yari:{n:'Lanciers',g:'槍',d:'Lanciers ashigaru. Solides ; brisent les charges de face, ×2 contre la cavalerie.',hp:100,spd:34,mel:9,cols:8,rows:3,sp:9,r:36,forms:['ligne','colonne','carre']},
   samu:{n:'Samouraïs',g:'侍',d:'Élite au katana. Frappent fort ; armure contre flèches et balles (×0,6).',hp:110,spd:36,mel:13,cols:6,rows:3,sp:10,r:32,armor:.6,forms:['ligne','colonne','carre']},
   yumi:{n:'Archers',g:'弓',d:'Archers ashigaru. Portée 340 pas, 25 volées ; fragiles au contact.',hp:70,spd:38,mel:3.5,rng:340,arr:6.5,ammo:25,cols:8,rows:2,sp:9,r:34,forms:['ligne','disperse']},
-  teppo:{n:'Arquebusiers',g:'鉄',d:'Arquebusiers. Salve toutes les 3 s jusqu’à 260 pas, à l’arrêt, 15 salves ; terrifiants ; ratent sous la pluie.',hp:65,spd:32,mel:3,rng:260,gun:19,reload:3,ammo:15,rain:true,smoke:true,cols:8,rows:2,sp:9,r:34,forms:['ligne','disperse']},
+  teppo:{n:'Arquebusiers',g:'鉄',d:'Arquebusiers. Salve toutes les 9 s environ jusqu’à 260 pas, à l’arrêt, 15 salves ; terrifiants ; ratent sous la pluie.',hp:65,spd:32,mel:3,rng:260,gun:19,reload:3,ammo:15,rain:true,smoke:true,cols:8,rows:2,sp:9,r:34,forms:['ligne','disperse']},
   kiba:{n:'Cavalerie',g:'騎',d:'Rapide. Charge dévastatrice, surtout de flanc ou de dos.',hp:80,spd:92,mel:9,chg:26,cols:6,rows:2,sp:12.5,r:38,mount:'horse',forms:['ligne','colonne']},
   taisho:{n:'Général',g:'将',d:'Sa garde à cheval. Aura de 220 pas, cri de ralliement et inspiration ; s’il tombe, l’armée vacille.',hp:90,spd:80,mel:8,chg:14,cols:4,rows:2,sp:12.5,r:30,mount:'horse',forms:['ligne']}};
 const FORM={ligne:'Ligne',colonne:'Colonne',carre:'Carré',disperse:'Dispersé'};
@@ -476,11 +479,6 @@ const FACTIONS={
       yumi:{n:'Archers',g:'Arc',d:'Archers de tribu. Portée 340 pas, 25 volées ; fragiles au contact.'},teppo:{n:'Frondeurs',g:'Fro',d:'Frondes : portée 220 pas, tirs rapides et nombreux (20), insensibles à la pluie.'},
       kiba:{n:'Cavaliers nobles',g:'Cav',d:'Noblesse à cheval. Charge redoutable, surtout de flanc ou de dos.'},taisho:{n:'Chef de guerre',g:'Chf',d:'Le chef et sa garde. Aura de 220 pas, cri de ralliement et inspiration ; s’il tombe, l’armée vacille.'}},
     mod:{yari:{mel:10,hp:95},samu:{chg:16,mel:14,hp:100,spd:40},teppo:{rng:220,gun:9,reload:1.8,ammo:20,rain:false,smoke:false,hp:60,spd:40,mel:4},kiba:{chg:28}}},
-  carthage:{n:'Carthage',era:'rome',castle:'rome',flag:'carthage',seal:'QRT',
-    units:{yari:{n:'Phalange libyenne',g:'Pha',d:'Longues lances et boucliers ronds : très solides de face, ×2 contre la cavalerie.'},samu:{n:'Mercenaires ibères',g:'Ibè',d:'Épée courte et bouclier. Rapides et durs au combat.'},
-      yumi:{n:'Archers',g:'Arc',d:'Archers mercenaires. Portée 340 pas, 25 volées ; fragiles au contact.'},teppo:{n:'Frondeurs baléares',g:'Bal',d:'Les meilleurs frondeurs : portée 250 pas, 22 tirs, insensibles à la pluie.'},
-      kiba:{n:'Éléphants de guerre',g:'Élé',d:'Énormes : charge écrasante, terrorisent l’ennemi au contact, résistent aux tirs. Les lanciers les arrêtent.'},taisho:{n:'Général carthaginois',g:'Gén',d:'Le général et sa garde. Aura de 220 pas, cri de ralliement et inspiration ; s’il tombe, l’armée vacille.'}},
-    mod:{yari:{hp:110,armor:.8},samu:{mel:12,hp:100,spd:38},teppo:{rng:250,gun:11,reload:2,ammo:22,rain:false,smoke:false,hp:60},kiba:{hp:170,mel:14,chg:40,spd:52,armor:.7,cols:3,rows:2,sp:18,r:40,fear:true,mount:'elephant',forms:['ligne']}}},
   chevaliers:{n:'Chevaliers',era:'medieval',castle:'medieval',flag:'medieval',seal:'✠',
     units:{yari:{n:'Piquiers',g:'Piq',d:'Longues piques. Solides ; brisent les charges, ×2 contre la cavalerie.'},samu:{n:'Hommes d’armes',g:'HdA',d:'Épée, bouclier, armure lourde : frappent fort, résistent aux flèches (×0,5), mais lents.'},
       yumi:{n:'Archers',g:'Arc',d:'Arc long. Portée 380 pas, 28 volées ; fragiles au contact.'},teppo:{n:'Arbalétriers',g:'Arb',d:'Carreaux perforants qui ignorent l’armure, jusqu’à 280 pas ; rechargement lent (4 s), 14 tirs.'},
@@ -760,7 +758,7 @@ async function figPrepare(){
    Modèles Tripo texturés et riggés, cuits par tools/web/bake_figs.py (dépôt Godot) : maillage allégé (2 niveaux),
    poses des clips idle/run/melee/shoot/fall rangées dans une texture demi-flottant (RGB = position, A = normale
    octaédrique 5+5 bits). Le shader lit deux poses et les mélange : tout reste instancié (un appel de dessin par
-   unité, côté et niveau). Prioritaires sur assets/figs ; Carthage garde les anciennes figurines. WebGL2 requis. */
+   unité, côté et niveau). Prioritaires sur assets/figs. WebGL2 requis. */
 const F3={man:null,buf:{},tex:{},anim:{},mesh:{},dead:{},geo:{},ready:{},cnt:{}};const F3_DIR='assets/figs3/',F3_TEAM=.38,F3_GAIN=1.4;
 const F3_HDR='uniform highp sampler2D uAnim;uniform vec3 uOff;uniform float uScale;attribute float aVid;attribute vec3 aAnim;\nvec3 octN(float a){float y=floor(a/32.+.01);float x=a-y*32.;vec2 o=vec2(x,y)/31.*2.-1.;vec3 n=vec3(o,1.-abs(o.x)-abs(o.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return normalize(n);}\n';
 function f3Mat(key,side,box){const mat=lam('#ffffff',{map:F3.tex[key],side:THREE.DoubleSide});const h=Math.max(4,box.max.y-Math.min(0,box.min.y)),c=box.getCenter(new V3());
@@ -1187,8 +1185,8 @@ function inAura(u){const g=generalOf(u.side);return g&&g!==u&&D(g,u)<AURA*(g.ab.
 function rout(u){if(u.rout)return;u.rout=true;u.mor=0;u.path=[];u.target=null;u.guard=false;float(u,'Déroute','#7a5a1a');SFX.horn();for(const f of alive(u.side))if(f!==u&&D(f,u)<AURA)f.mor-=12;if(sel===u&&u.side===mySide){} }
 function morale(u,dt){
   if(u.dmg>0)u.mor-=u.dmg/u.max*100*1.5*(ST(u).fearless?.3:1);
-  for(const e of u.en)if(ST(e).fear&&!ST(u).fearless)u.mor-=4*dt;
-  for(const e of u.en){if(e.rout)continue;const fm=flankMul(e,u);if(fm>=2)u.mor-=9*dt;else if(fm>1)u.mor-=4*dt}
+  for(const e of u.en)if(ST(e).fear&&!ST(u).fearless)u.mor-=4*dt*TEMPO;
+  for(const e of u.en){if(e.rout)continue;const fm=flankMul(e,u);if(fm>=2)u.mor-=9*dt*TEMPO;else if(fm>1)u.mor-=4*dt*TEMPO}
   if(u.fat>85)u.mor-=.6*dt;
   const g=inAura(u),boost=g&&g.ab.inspT>0?2:1;
   if(u.rout){const near=alive(1-u.side).some(e=>D(e,u)<260);if(!near){u.mor+=(g?9:4)*boost*dt;if(u.mor>=40){u.rout=false;u.mor=40;float(u,'Ralliement','#2a6a3a')}}else u.mor=0}
@@ -1216,14 +1214,14 @@ function step(dt){
     else{if(u.path.length){gl=u.path[0];if(Math.hypot(gl.x-u.x,gl.y-u.y)<8){u.path.shift();gl=u.path[0]||null}}
       if(!gl&&u.target&&!u.target.dead&&!u.target.fled&&!u.en.length){const d=D(u,u.target);if(!(ranged(u.t)&&u.ammo>0)||d>rangeOf(u)*.9)gl=u.target}}
     if(gl&&(u.rout||!(u.en.length&&!u.path.length))){
-      let v=Y.spd*speedMod(u.x,u.y)*(u.rout?1.25:1)*(u.en.length?.3:1)*fatMul(u)*(u.run&&!u.rout?1.4:1)*(u.form==='colonne'?1.15:u.form==='carre'?.5:1);
+      let v=Y.spd*MOVE*speedMod(u.x,u.y)*(u.rout?1.25:1)*(u.en.length?.3:1)*fatMul(u)*(u.run&&!u.rout?1.4:1)*(u.form==='colonne'?1.15:u.form==='carre'?.5:1);
       if(C&&!wallOk(u,u.x,u.y)){v*=.12;u.climb=!gateGap(u.x,u.y)}
       const vx=gl.x-u.x,vy=gl.y-u.y,d=Math.hypot(vx,vy),st=Math.min(d,v*dt);
       if(d>.01){const nx=u.x+vx/d*st,ny=u.y+vy/d*st;if(C&&horse(u)&&!wallOk(u,nx,ny)){}else{u.x=nx;u.y=ny;sp=st/dt}turnTo(u,Math.atan2(vy,vx),dt)}
     }else if(u.en.length){const e=u.en[0];turnTo(u,Math.atan2(e.y-u.y,e.x-u.x),dt)}
     else if(u.shoot&&!u.shoot.dead)turnTo(u,Math.atan2(u.shoot.y-u.y,u.shoot.x-u.x),dt);
     u.mv=sp;
-    const wmul=cfg.weather==='neige'?1.5:1;u.fat=cl(u.fat+(u.en.length?3:sp>2?(u.run||u.rout?5:1.2)*(horse(u)&&sp>50?1.4:1):-4)*wmul*dt,0,100);
+    const wmul=cfg.weather==='neige'?1.5:1;u.fat=cl(u.fat+(u.en.length?3*TEMPO:sp>2?(u.run||u.rout?5:1.2)*(horse(u)&&sp>50?1.4:1):-4)*wmul*dt,0,100);
     if(u.rout&&(u.x<30||u.x>WW-30)){u.fled=true;u.ban.visible=u.bar.visible=false;if(u.torch)u.torch.visible=false;float(u,ST(u).n+' a fui','#7a5a1a');kills[u.side?0:1]++;if(u.t==='taisho')generalDown(u.side);continue}
     u.x=cl(u.x,34,WW-34);u.y=cl(u.y,34,WH-34);
     if(horse(u)&&sp>55&&R()<dt*16)dust(u.x-Math.cos(u.f)*30,u.y-Math.sin(u.f)*30,1);
@@ -1239,9 +1237,9 @@ function step(dt){
       const share=1/u.en.length;
       for(const e of u.en){
         const fm=flankMul(u,e),m=fm*(u.t==='yari'&&horse(e)?2:1)*(ranged(e.t)?1.3:1)*(onHill(u.x,u.y)&&!onHill(e.x,e.y)?1.25:1)*(inRiver(e.x,e.y)?1.25:1)*(e.rout?1.5:1)*(e.climb?1.25:1)*(e.form==='disperse'?1.3:1)*(u.form==='carre'?.85:1)*fatMel(u)*insp*(1+u.rank*.1);
-        e.dmg+=Y.mel*str(u)*m*share*dt;
+        e.dmg+=Y.mel*str(u)*m*share*dt*TEMPO;
         if(Y.chg&&u.cd<=0&&u.mv>Y.spd*.55&&!u.prevEn.has(e.id)){
-          let bst=Y.chg*fm*str(u);const mx=(u.x+e.x)/2,my=(u.y+e.y)/2;
+          let bst=Y.chg*fm*str(u)*.7;const mx=(u.x+e.x)/2,my=(u.y+e.y)/2;
           if((e.t==='yari'&&fm===1)||e.form==='carre'){bst*=.25;u.dmg+=14;u.mor-=10;float(u,'Charge brisée','#c2362b')}
           else{const txt=fm>=2?'Charge de dos !':fm>1?'Charge de flanc !':'Charge !',c=u.side?'#c2362b':'#1f3a6e';float(e,txt,c);e.mor-=fm>=2?35:fm>1?22:12;if(fm>=2){slowT=.9;bigBanner(txt,c)}shake=Math.max(shake,fm>1?1:.6)}
           e.dmg+=bst;u.cd=4;u.fat=Math.min(100,u.fat+8);chargeFx(mx,my);emitEv({k:'chg',x:mx|0,y:my|0});
@@ -1252,8 +1250,8 @@ function step(dt){
       const Rg=rangeOf(u);let tg=u.target&&!u.target.dead&&!u.target.fled&&D(u,u.target)<=Rg?u.target:null;
       if(!tg){let best=1e9;for(const e of B)if(e.side!==u.side){const d=D(u,e);if(d<=Rg&&d<best){best=d;tg=e}}}
       u.shoot=tg;const tm=tg?cover(tg.x,tg.y)*(ST(tg).armor||1)*(tg.rout?1.5:1)*(tg.form==='disperse'?.6:1)*(tg.climb?1.25:1)*(1+u.rank*.1):0;
-      if(tg&&u.t==='yumi'){tg.dmg+=Y.arr*str(u)*(u.mv>5?(Y.moveShoot?.85:.4):1)*(cfg.weather==='pluie'?.8:1)*tm*dt;u.vol-=dt;if(u.vol<=0){u.vol=.9+R()*.4;u.ammo--;volley(u,tg);emitEv({k:'vol',u:u.id,t:tg.id})}}
-      if(u.t==='teppo'){u.rel-=dt;if(tg&&u.rel<=0&&u.mv<5){u.rel=Y.reload;u.ammo--;if(Y.rain&&((cfg.weather==='pluie'&&R()<.65)||(cfg.weather==='neige'&&R()<.3)))float(u,'Mèches mouillées','#555');else{tg.dmg+=Y.gun*str(u)*(Y.pierce?tm/(ST(tg).armor||1):tm);tg.mor-=Y.smoke?10:6;teppoFx(u,tg);emitEv({k:'gun',u:u.id,t:tg.id})}}}
+      if(tg&&u.t==='yumi'){tg.dmg+=Y.arr*str(u)*(u.mv>5?(Y.moveShoot?.85:.4):1)*(cfg.weather==='pluie'?.8:1)*tm*dt*TEMPO;u.vol-=dt;if(u.vol<=0){u.vol=(.9+R()*.4)/TEMPO;u.ammo--;volley(u,tg);emitEv({k:'vol',u:u.id,t:tg.id})}}
+      if(u.t==='teppo'){u.rel-=dt;if(tg&&u.rel<=0&&u.mv<5){u.rel=Y.reload/TEMPO;u.ammo--;if(Y.rain&&((cfg.weather==='pluie'&&R()<.65)||(cfg.weather==='neige'&&R()<.3)))float(u,'Mèches mouillées','#555');else{tg.dmg+=Y.gun*str(u)*(Y.pierce?tm/(ST(tg).armor||1):tm);tg.mor-=Y.smoke?10:6;teppoFx(u,tg);emitEv({k:'gun',u:u.id,t:tg.id})}}}
       if(u.ammo===0)float(u,'Plus de munitions','#555');
     }
     u.cd-=dt;u.prevEn=new Set(u.en.map(e=>e.id));
@@ -1267,11 +1265,11 @@ function step(dt){
 }
 function siegeStep(dt,B){
   const C=TER.castle,att=1-C.def;
-  if(!C.open){for(const u of B)if(u.side===att&&!u.rout&&!ranged(u.t)&&Math.hypot(u.x-C.gx,u.y-C.gy)<u.r+55){C.gateHp-=ST(u).mel*str(u)*dt*2;if(R()<dt*3)dust(C.gx+(C.def?-20:20),C.gy+(R()-.5)*50,1)}
+  if(!C.open){for(const u of B)if(u.side===att&&!u.rout&&!ranged(u.t)&&Math.hypot(u.x-C.gx,u.y-C.gy)<u.r+55){C.gateHp-=ST(u).mel*str(u)*dt*2*TEMPO;if(R()<dt*3)dust(C.gx+(C.def?-20:20),C.gy+(R()-.5)*50,1)}
     if(C.gateHp<=0){C.open=true;C.gateHp=0;if(gateDoor)gateDoor.visible=false;bigBanner('La porte cède !',att?'#c2362b':'#1f3a6e');SFX.gate();dust(C.gx,C.gy,14);emitEv({k:'gate'})}}
   const inP=s=>B.some(u=>u.side===s&&!u.rout&&Math.hypot(u.x-C.cx,u.y-C.cy)<100);
   const a=inP(att),d=inP(C.def);if(a&&!d)C.cap+=dt;else if(d)C.cap=Math.max(0,C.cap-dt*2);
-  for(const t of C.towers){t.cd-=dt;if(t.cd>0)continue;t.cd=3;if(B.some(u=>u.side===att&&!u.rout&&Math.hypot(u.x-t.x,u.y-t.y)<60))continue;let tg=null,bd=330;for(const u of B)if(u.side===att&&!u.rout){const dd=Math.hypot(u.x-t.x,u.y-t.y);if(dd<bd){bd=dd;tg=u}}if(tg){tg.dmg+=5*cover(tg.x,tg.y)*(ST(tg).armor||1)*(tg.form==='disperse'?.6:1);tg.mor-=3;volley(null,tg,t)}}
+  for(const t of C.towers){t.cd-=dt;if(t.cd>0)continue;t.cd=3/TEMPO;if(B.some(u=>u.side===att&&!u.rout&&Math.hypot(u.x-t.x,u.y-t.y)<60))continue;let tg=null,bd=330;for(const u of B)if(u.side===att&&!u.rout){const dd=Math.hypot(u.x-t.x,u.y-t.y);if(dd<bd){bd=dd;tg=u}}if(tg){tg.dmg+=5*cover(tg.x,tg.y)*(ST(tg).armor||1)*(tg.form==='disperse'?.6:1);tg.mor-=3;volley(null,tg,t)}}
 }
 function generalDown(side){for(const f of alive(side))f.mor-=30;bigBanner(side===mySide?'Ton général est tombé !':'Le général ennemi est tombé !',side?'#c2362b':'#1f3a6e')}
 
@@ -1351,13 +1349,6 @@ const CAMPS={
   labels:[[40,470,'Océan'],[520,625,'Mare Nostrum'],[880,520,'Alpes'],[860,40,'Rhin']],
   sides:{rome:{me:'Rome (César)',fac:'rome',own:['rome'],start:'narbonnaise',army:['taisho','samu','samu','yari','yumi','kiba'],final:'alesia',war:['helvetes'],allies:['eduens'],log:'César prend le commandement en Narbonnaise.',hint:'Prends Alésia pour soumettre la Gaule.',wt:'La Gaule est romaine',win:'Alésia est tombée : la Gaule devient romaine.'},
    arvernes:{me:'Les Arvernes (Vercingétorix)',fac:'gaulois',own:['arvernes'],start:'gergovie',army:['taisho','samu','samu','yari','teppo','kiba'],final:'narbonnaise',war:['rome'],allies:['carnutes'],log:'Vercingétorix lève les Arvernes à Gergovie.',hint:'Chasse Rome de la Narbonnaise (Narbo).',wt:'La Gaule est libre',win:'Narbo est prise : Rome repasse les Alpes.'}}},
- hannibal:{title:'Hannibal',era:'Méditerranée, 218 av. J.-C.',y0:218,bc:true,cur:'talents',blurb:'La deuxième guerre punique : Hannibal franchit les Alpes avec ses éléphants. Joue Carthage ou Rome.',
-  clans:{carthage:{n:'Carthage',c:'#6a4a8a',fac:'carthage'},numides:{n:'les Numides',c:'#b8902a',fac:'carthage'},sagonte:{n:'Sagonte',c:'#3c6e86',fac:'carthage'},celtiberes:{n:'les Celtibères',c:'#8a5a2a',fac:'gaulois'},volques:{n:'les Volques',c:'#4f7a3a',fac:'gaulois'},insubres:{n:'les Insubres',c:'#2a7a70',fac:'gaulois'},massalia:{n:'Massalia',c:'#7a6aa0',fac:'rome'},senat:{n:'le Sénat romain',c:'#8a2a24',fac:'rome'},flaminius:{n:'l’armée de Flaminius',c:'#a34a3a',fac:'rome'},varron:{n:'l’armée de Varron',c:'#c46a24',fac:'rome'}},
-  prov:{carthagene:{n:'Carthagène',x:170,y:430,k:'plaine',lvl:2,clan:'carthage',adj:['sagonte','celtiberie','numidie']},sagonte:{n:'Sagonte',x:290,y:345,k:'plaine',lvl:2,clan:'sagonte',adj:['carthagene','celtiberie','volques']},celtiberie:{n:'Celtibérie',x:180,y:260,k:'montagne',lvl:1,clan:'celtiberes',adj:['carthagene','sagonte','volques']},volques:{n:'Gaule du Sud',x:390,y:190,k:'riviere',lvl:1,clan:'volques',adj:['sagonte','celtiberie','massalia','insubres']},massalia:{n:'Massalia',x:520,y:235,k:'plaine',lvl:3,clan:'massalia',adj:['volques','insubres']},insubres:{n:'Gaule cisalpine',x:660,y:140,k:'montagne',lvl:2,clan:'insubres',adj:['volques','massalia','etrurie']},etrurie:{n:'Étrurie',x:705,y:280,k:'vallee',lvl:3,clan:'flaminius',adj:['insubres','rome']},rome:{n:'Rome',x:790,y:355,k:'riviere',lvl:5,clan:'senat',adj:['etrurie','capoue','apulie']},capoue:{n:'Capoue',x:868,y:425,k:'plaine',lvl:3,clan:'senat',adj:['rome','apulie','sicile']},apulie:{n:'Cannes',x:935,y:375,k:'plaine',lvl:3,clan:'varron',adj:['rome','capoue']},sicile:{n:'Sicile',x:805,y:505,k:'montagne',lvl:3,clan:'senat',adj:['capoue','carthage']},carthage:{n:'Carthage',x:600,y:582,k:'plaine',lvl:5,clan:'carthage',adj:['sicile','numidie']},numidie:{n:'Numidie',x:400,y:578,k:'vallee',lvl:2,clan:'numides',adj:['carthage','carthagene']}},
-  map:`<path d="M0,0 L1000,0 L1000,330 C960,332 932,360 922,398 C952,430 982,470 962,500 C932,520 902,492 882,472 C862,452 832,432 802,412 C772,392 742,362 722,322 C702,292 672,272 642,267 C602,262 572,277 542,272 C502,264 472,252 442,257 C402,264 372,282 352,302 C332,332 322,372 292,402 C262,432 242,462 202,482 C162,497 122,502 82,507 C52,510 22,502 0,507 Z" class="land"/><path d="M0,640 L0,560 C100,552 200,548 300,544 C380,540 450,528 520,532 C580,536 640,552 700,560 C780,568 860,560 1000,568 L1000,640 Z" class="land"/><path d="M758,488 C790,480 832,478 856,486 C842,508 824,526 808,532 C790,516 772,502 758,488 Z" class="land"/><ellipse cx="600" cy="400" rx="20" ry="58" class="land"/>`,
-  labels:[[440,470,'Mare Nostrum'],[60,620,'Afrique'],[520,40,'Alpes']],
-  sides:{carthage:{me:'Carthage (Hannibal)',fac:'carthage',own:['carthage'],start:'carthagene',army:['taisho','yari','samu','samu','teppo','kiba','kiba'],final:'rome',war:['sagonte'],allies:['numides'],log:'Hannibal rassemble son armée à Carthagène.',hint:'Franchis les Alpes et prends Rome.',wt:'Rome est tombée',win:'Rome ouvre ses portes : Carthage domine la Méditerranée.'},
-   senat:{me:'Rome (Scipion)',fac:'rome',own:['senat'],start:'rome',army:['taisho','samu','samu','yari','yari','yumi','kiba'],final:'carthage',war:['carthage'],allies:['massalia','flaminius','varron'],log:'Scipion reçoit le commandement à Rome.',hint:'Porte la guerre en Afrique et prends Carthage.',wt:'Carthage est vaincue',win:'Carthage capitule : Rome est maîtresse de la Méditerranée.'}}},
  paris:{title:'Le siège de Paris',era:'Seine, 885',y0:885,cur:'sous',blurb:'Les Vikings remontent la Seine contre les comtes francs. Joue Sigfred ou le comte Eudes.',
   clans:{sigfred:{n:'la Grande Armée de Sigfred',c:'#3a3a3a',fac:'vikings'},rollon:{n:'la bande de Rollon',c:'#4f7a3a',fac:'vikings'},eudes:{n:'le comte Eudes',c:'#8a2a24',fac:'chevaliers'},robertiens:{n:'les Robertiens',c:'#b8902a',fac:'chevaliers'},vexin:{n:'le comte du Vexin',c:'#3c6e86',fac:'chevaliers'},beauvais:{n:'l’évêque de Beauvais',c:'#7a6aa0',fac:'chevaliers'},charles:{n:'l’empereur Charles le Gros',c:'#6a4a8a',fac:'chevaliers'}},
   prov:{bayeux:{n:'Bayeux',x:140,y:255,k:'plaine',lvl:1,clan:'rollon',adj:['rouen','evreux']},caux:{n:'Pays de Caux',x:330,y:115,k:'plaine',lvl:1,clan:'rollon',adj:['rouen','beauvais']},rouen:{n:'Rouen',x:290,y:205,k:'riviere',lvl:2,clan:'sigfred',adj:['bayeux','caux','evreux','vexin']},evreux:{n:'Évreux',x:370,y:335,k:'vallee',lvl:1,clan:'robertiens',adj:['bayeux','rouen','vexin','chartres']},vexin:{n:'Vexin',x:480,y:205,k:'riviere',lvl:2,clan:'vexin',adj:['rouen','evreux','beauvais','paris']},beauvais:{n:'Beauvais',x:570,y:100,k:'plaine',lvl:2,clan:'beauvais',adj:['caux','vexin','paris','meaux']},chartres:{n:'Chartres',x:455,y:445,k:'plaine',lvl:2,clan:'robertiens',adj:['evreux','paris','orleans']},paris:{n:'Paris',x:630,y:300,k:'riviere',lvl:5,clan:'eudes',adj:['vexin','beauvais','chartres','meaux','orleans','sens']},meaux:{n:'Meaux',x:790,y:250,k:'riviere',lvl:3,clan:'charles',adj:['beauvais','paris','sens']},orleans:{n:'Orléans',x:620,y:530,k:'riviere',lvl:3,clan:'robertiens',adj:['chartres','paris','sens']},sens:{n:'Sens',x:810,y:440,k:'vallee',lvl:3,clan:'charles',adj:['paris','meaux','orleans']}},
@@ -1549,18 +1540,18 @@ const lastCamp=()=>{try{return JSON.parse(localStorage.getItem('eb-last')||'null
 const EMB={camp:'<path d="M14 40V18h4v-5h4v5h4v-5h4v5h4v22z"/><path d="M21 40v-6a3 3 0 0 1 6 0v6M11 40h26"/>',quick:'<path d="M11 37 37 11M37 37 11 11M12 30l6 6M36 30l-6 6"/><circle cx="9" cy="39" r="1.6"/><circle cx="39" cy="39" r="1.6"/>',online:'<path d="M13 41V9M13 11h12l-3 5 3 5H13M35 41V9M35 11H23l3 5-3 5h12"/>',help:'<path d="M24 15c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V13c-4-1-10-1-14 2zM24 15v24"/>'};
 function bpanel(i,a,k,t,d,pr){return`<button class="bp${pr?' pr':''}" data-a="${a}" style="--i:${i}"><span class="bn-in"><svg class="emb" viewBox="0 0 48 48" aria-hidden="true">${EMB[a]||''}</svg><b>${t}</b><small>${d}</small></span></button>`}
 function mainMenu(){const lc=lastCamp(),lcOk=lc&&CAMPS[lc.cid]&&CAMPS[lc.cid].sides[lc.sid]&&hasSave(lc.cid,lc.sid);
-  showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"><span>Sept armées · trois époques · une plume</span></div>
+  showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"><span>Six armées · trois époques · une plume</span></div>
   <div class="byact">${inGame()?'<button class="go" data-a="resume">Reprendre la bataille</button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit">Abandonner la bataille</button>':''}${!inGame()&&lcOk?`<button class="go" data-a="campgo" data-cid="${lc.cid}" data-sid="${lc.sid}">Reprendre : ${esc(CAMPS[lc.cid].title)}</button>`:''}</div></div>
-  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Cinq guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'Depuis le lien Claude seulement')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
+  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Quatre guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'Depuis le lien Claude seulement')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
   `,'byobu')}
-function mainMenuOld(){showOv(`<div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Mène ton armée à la guerre : campagne au tour par tour, batailles en temps réel avec pause, ordres tracés au pinceau. Sept armées de trois époques : samouraïs et Mongols, Rome, Gaulois et Carthage, chevaliers et Vikings.</p>
+function mainMenuOld(){showOv(`<div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Mène ton armée à la guerre : campagne au tour par tour, batailles en temps réel avec pause, ordres tracés au pinceau. Six armées de trois époques : samouraïs et Mongols, Rome et Gaulois, chevaliers et Vikings.</p>
   <div class="menu">${inGame()?'<button class="go" data-a="resume"><b>Reprendre la bataille</b></button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit"><b>Abandonner la bataille</b><span>Compte comme une défaite.</span></button>':''}
-  ${mcard('camp','Campagnes','Cinq guerres de l’histoire : Kyōto, les invasions mongoles, César en Gaule, Hannibal, le siège de Paris.')}
+  ${mcard('camp','Campagnes','Quatre guerres de l’histoire : Kyōto, les invasions mongoles, César en Gaule, le siège de Paris.')}
   ${mcard('quick','Bataille','Choisis ton armée et celle de l’adversaire, bataille rangée ou siège, contre l’IA ou à deux sur cet iPad.')}
   ${(window.claude&&window.claude.use)?mcard('online','En ligne','Affronte un ami sur son appareil, avec un code de partie.'):mcard('online','En ligne','Disponible seulement depuis le lien Claude du jeu, pas dans l’app installée.')}
   ${mcard('help','Règles','Commandes, régiments, formations, moral, sièges et campagne.')}</div>
   <div class="qrow"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div>`)}
-const ERA={japon:'Japon',mongols:'Steppe',rome:'Antiquité',gaulois:'Antiquité',carthage:'Antiquité',chevaliers:'Moyen Âge',vikings:'Moyen Âge'},FLAGURL={};
+const ERA={japon:'Japon',mongols:'Steppe',rome:'Antiquité',gaulois:'Antiquité',chevaliers:'Moyen Âge',vikings:'Moyen Âge'},FLAGURL={};
 function flagURL(f,side){const k=f+side;if(!FLAGURL[k]){const t=flagTex(COL.flag[side],FACTIONS[f].flag),c=t.image||t;FLAGURL[k]=c.toDataURL?c.toDataURL():''}return FLAGURL[k]}
 function facSeg(k,side){return`<div class="seg fac" data-k="${k}">${Object.entries(FACTIONS).map(([f,e])=>`<button data-v="${f}" class="${pending[k]===f?'on':''}">${facImg(f)}<b>${e.n}</b><small>${ERA[f]||''}</small></button>`).join('')}</div>`}
 function seg(k,opts){return`<div class="seg" data-k="${k}">${Object.entries(opts).map(([v,l])=>`<button data-v="${v}" class="${pending[k]===v?'on':''}">${l}</button>`).join('')}</div>`}
@@ -1571,7 +1562,7 @@ function quickMenu(){showOv(`<h1>Bataille</h1>${setupBlock(true)}<div class="row
 /* recrutement libre avec budget */
 const RTYPES=['yari','samu','yumi','teppo','kiba'],RCOST={yari:300,samu:600,yumi:350,teppo:500,kiba:550},RMAX=11,BUDGETS={2500:'Escarmouche',4000:'Bataille',6000:'Grande bataille'};
 const uName=(f,t)=>((FACTIONS[f]&&FACTIONS[f].units[t])||BASE_TY[t]).n,uGlyph=(f,t)=>((FACTIONS[f]&&FACTIONS[f].units[t])||BASE_TY[t]).g;
-const RCOSTF={carthage:{kiba:800},mongols:{yumi:450},vikings:{kiba:500}},uCost=(f,t)=>(RCOSTF[f]&&RCOSTF[f][t])||RCOST[t];
+const RCOSTF={mongols:{yumi:450},vikings:{kiba:500}},uCost=(f,t)=>(RCOSTF[f]&&RCOSTF[f][t])||RCOST[t];
 const armCost=(a,f)=>RTYPES.reduce((n,t)=>n+(a[t]||0)*uCost(f,t),0),armCount=a=>RTYPES.reduce((n,t)=>n+(a[t]||0),0);
 function autoArmy(budget,f){const a={yari:0,samu:0,yumi:0,teppo:0,kiba:0},W={yari:4,samu:2,yumi:2,teppo:2,kiba:2};
   for(let i=0;i<60;i++){const ok=RTYPES.filter(t=>armCost(a,f)+uCost(f,t)<=budget&&armCount(a)<RMAX);if(!ok.length)break;let tot=ok.reduce((n,t)=>n+W[t],0),r=Math.random()*tot,pick=ok[0];for(const t of ok){r-=W[t];if(r<=0){pick=t;break}}a[pick]++}return a}
@@ -1602,7 +1593,7 @@ function help(){showOv(`<div class="seal sp">令</div><h1>Règles &amp; paramèt
   ${[0,1].filter(sd=>sd===0||facOf[1]!==facOf[0]).map(sd=>`<h2>${sd?'Armée adverse':'Ton armée'} : ${FACTIONS[facOf[sd]].n}</h2><div class="unitrow">${Object.entries(TYs[sd]).map(([t,y])=>`<div>${pimg(t,sd)}<b>${badgeF(facOf[sd],t,sd,' sm')}${y.n}</b><span>${y.d}</span></div>`).join('')}</div>`).join('')}
   <h2>Moral</h2><ul><li>Pertes, flancs et dos, charges, salves de teppō et épuisement font baisser le moral. À zéro, le régiment fuit et peut se rallier loin de l’ennemi.</li><li>Une armée dont tous les régiments sont vaincus ou en fuite a perdu.</li></ul>
   <h2>Sièges</h2><ul><li>Les murailles arrêtent la cavalerie ; l’infanterie les escalade lentement et y est vulnérable.</li><li>Pour ouvrir la porte, amène de l’infanterie au contact : elle l’enfonce.</li><li>Les quatre tours tirent sur l’assaillant, sauf si un de ses régiments est au pied.</li><li>L’assaillant gagne aussi en tenant seul la cour du donjon pendant 40 s.</li></ul>
-  <h2>Campagnes</h2><ul><li>Cinq campagnes historiques : la route de Kyōto (1560), le vent divin (1274), la guerre des Gaules (58 av. J.-C.), Hannibal (218 av. J.-C.) et le siège de Paris (885). Dans la plupart, tu choisis ton camp ; chaque camp a sa propre sauvegarde.</li><li>Chaque saison : déplace tes armées d’une province, recrute, agrandis tes châteaux, puis « Fin de la saison ».</li><li>Revenus (koku, deniers, talents…) : place forte et récolte d’automne ; l’hiver divise par deux et apporte la neige. Chaque régiment coûte 20 d’entretien.</li><li>Les vétérans gagnent des étoiles (+10 % par étoile). Attaquer un clan en paix lui déclare la guerre ; trahir un allié refroidit les autres.</li></ul>
+  <h2>Campagnes</h2><ul><li>Quatre campagnes historiques : la route de Kyōto (1560), le vent divin (1274), la guerre des Gaules (58 av. J.-C.) et le siège de Paris (885). Dans la plupart, tu choisis ton camp ; chaque camp a sa propre sauvegarde.</li><li>Chaque saison : déplace tes armées d’une province, recrute, agrandis tes châteaux, puis « Fin de la saison ».</li><li>Revenus (koku, deniers, sous…) : place forte et récolte d’automne ; l’hiver divise par deux et apporte la neige. Chaque régiment coûte 20 d’entretien.</li><li>Les vétérans gagnent des étoiles (+10 % par étoile). Attaquer un clan en paix lui déclare la guerre ; trahir un allié refroidit les autres.</li></ul>
   <div class="row"><button class="go" data-a="${inGame()?'resume':'main'}">${inGame()?'Reprendre':'Retour'}</button></div><small>Textures ambientCG (CC0). Moteur 3D three.js (MIT). Modèles 3D : cheval « Horse » par Quaternius (CC0) ; éléphant « Elephant » par elkiotbear (CC BY), via poly.pizza.</small>`)}
 $('#ovBox').addEventListener('click',e=>{
   const s=e.target.closest('.seg:not(.segq) button');if(s){const k=s.parentElement.dataset.k;pending[k]=s.dataset.v;if(k==='budget')pending.budget=+s.dataset.v;const h=$('#ovBox h1').textContent;h==='En ligne'?onlineMenu():h==='Recrutement'?recruitMenu():quickMenu();return}
@@ -1674,7 +1665,7 @@ function formIcon(f){let d='';const dot=(x,y)=>d+=`<circle cx="${x}" cy="${y}" r
   return`<svg class="fi" viewBox="0 0 32 17" aria-hidden="true">${d}</svg>`}
 const sealCls=(g,side)=>'sl'+(isKanji(g)?'':' lat')+(side!==mySide?' e':'');
 /* kit pictos (assets/pictos/manifest.json) : badge d'unité teinté selon le côté (0 = indigo, 1 = vermillon) */
-const BADGE_OK=new Set(["carthage-kiba", "carthage-samu", "carthage-taisho", "carthage-teppo", "carthage-yari", "carthage-yumi", "chevaliers-kiba", "chevaliers-samu", "chevaliers-taisho", "chevaliers-teppo", "chevaliers-yari", "chevaliers-yumi", "gaulois-kiba", "gaulois-samu", "gaulois-taisho", "gaulois-teppo", "gaulois-yari", "gaulois-yumi", "japon-kiba", "japon-samu", "japon-taisho", "japon-teppo", "japon-yari", "japon-yumi", "mongols-kiba", "mongols-samu", "mongols-taisho", "mongols-yari", "mongols-yumi", "rome-kiba", "rome-samu", "rome-taisho", "rome-teppo", "rome-yari", "rome-yumi", "vikings-kiba", "vikings-samu", "vikings-taisho", "vikings-yari", "vikings-yumi"]);
+const BADGE_OK=new Set(["chevaliers-kiba", "chevaliers-samu", "chevaliers-taisho", "chevaliers-teppo", "chevaliers-yari", "chevaliers-yumi", "gaulois-kiba", "gaulois-samu", "gaulois-taisho", "gaulois-teppo", "gaulois-yari", "gaulois-yumi", "japon-kiba", "japon-samu", "japon-taisho", "japon-teppo", "japon-yari", "japon-yumi", "mongols-kiba", "mongols-samu", "mongols-taisho", "mongols-yari", "mongols-yumi", "rome-kiba", "rome-samu", "rome-taisho", "rome-teppo", "rome-yari", "rome-yumi", "vikings-kiba", "vikings-samu", "vikings-taisho", "vikings-yari", "vikings-yumi"]);
 const facImg=f=>`<img class="femb" src="assets/pictos/f/${FACTIONS[f]?f:'japon'}.webp" alt="">`;
 function badgeF(f,t,side,x=''){const k=f+'-'+t,g=uGlyph(f,t);return BADGE_OK.has(k)?`<span class="sl bd${x}"><img src="assets/pictos/u/${k}-${side?'v':'i'}.webp" alt=""></span>`:`<span class="sl${isKanji(g)?'':' lat'}${side?' e':''}${x}">${g}</span>`}
 const badgeU=(t,side,x)=>badgeF(facOf[side],t,side,x);
@@ -1731,7 +1722,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement&&document.body.classList.contains('imm'))toggleFull(false)});
 $('#bGo').onclick=$('#mGo').onclick=goPressed;
 $('#bClr').onclick=()=>{for(const u of alive(mySide)){u.path=[];u.target=null}ovDirty=true;hud()};
-$('#bSpd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('#bSpd span').textContent='×'+speed};
+$('#bSpd').onclick=()=>{speed=speed===1?2:speed===2?3:speed===3?.5:1;$('#bSpd span').textContent=speed===.5?'×½':'×'+speed};
 $('#bSnd').onclick=()=>{sound=!sound;$('#bSnd').innerHTML=sound?'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';$('#bSnd').setAttribute('aria-label',sound?'Son':'Muet');$('#bSnd').setAttribute('aria-pressed',sound);rainSound(sound&&cfg.weather==='pluie')};
 $('#bMenu').onclick=mainMenu;
 $('#bFull').onclick=()=>toggleFull();$('#mExit').onclick=()=>toggleFull(false);

@@ -3,7 +3,9 @@
 ## Le jeu (état réel du dépôt)
 - Jeu de stratégie **au stylet pour iPad**, livré en PWA (GitHub Pages : `jeansonpaul-ops/Ink-Banners`).
 - Principe : on **trace les ordres de ses régiments au stylet** sur une carte peinte, puis la **bataille se joue en 3D** (three.js).
-- Campagne au tour par tour + batailles en temps réel. Campagnes : Japon (Kyōto, invasions mongoles), guerre des Gaules, Hannibal, siège de Paris. Mode bataille libre (trésor, recrutement, météo).
+- Campagne au tour par tour + batailles en temps réel. Campagnes : Japon (Kyōto, invasions mongoles), guerre des Gaules, siège de Paris. Mode bataille libre (trésor, recrutement, météo).
+- **Carthage et la campagne Hannibal sont retirées du jeu depuis le 9 déc. 2026**, en attendant leurs modèles Tripo. Les fichiers `carthage-*` restent dans `assets/` mais ne sont plus chargés ni mis en cache ; la définition complète est dans l'historique git (commit `6d4dd7a`). Six factions jouables.
+- **Rythme des batailles** : constantes `TEMPO` (0,35 : pertes, tirs, usure et peur au contact) et `MOVE` (0,75 : déplacements) en tête du script. Les charges gardent 70 % de leur choc. Mesuré en simulation IA contre IA : 50 % de pertes vers 45 s au lieu de 25 s, fin de bataille vers 2 min 30 au lieu de 1 min 20. Le bouton de vitesse propose aussi ×½.
 - Fichiers : `index.html` (tout le jeu), `sw.js` (cache hors ligne, constante `CACHE`), `manifest.webmanifest`, `assets/`, `icons/`.
 - Cible principale : iPad + Apple Pencil, Safari, installé sur l'écran d'accueil, **hors ligne**.
 
@@ -33,7 +35,7 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - Pictos de commandes : `i/<nom>.webp` (helper `PIC(nom)`) pour Tenir, Courir, Ralliement, Inspiration, l'ordre, les PV, le moral, les munitions, la vitesse, le son, « Commencer », et les sceaux victoire / défaite / attaque / paramètres.
 - Le champ de bataille 3D n'affiche aucun picto : la lisibilité passe avant tout.
 
-## Figurines 3D statiques (dans `assets/figs/`, intégrées le 6 déc. 2026 ; secours et Carthage depuis le 9 déc.)
+## Figurines 3D statiques (dans `assets/figs/`, intégrées le 6 déc. 2026 ; secours seulement depuis le 9 déc.)
 - Source : 42 GLB détaillés (16 000 à 56 000 triangles, statiques, version indigo seulement). Conversion par `figs.py` (hors dépôt) : socle retiré, allègement pièce par pièce, couleurs par sommet (sRGB) et masque `TEAM_COLOR`.
 - Deux niveaux de détail par unité : `<faction>-<type>.bin` (proche, environ 1 900 à 6 200 triangles) et `-lo.bin` (lointain, environ 700 à 1 500). `figs.json` donne le nombre de sommets et d'index.
 - Affichage : `figPrepare()` (appelé par `applyFactions`) télécharge les fichiers en parallèle et crée un maillage instancié par (faction, type, côté, niveau). `drawSoldiers()` choisit le niveau selon la distance à la caméra (`FIG_NEAR`). La couleur d'équipe vient de `COL.side[côté]`, et les autres couleurs sont éclaircies par `FIG_GAIN`.
@@ -43,11 +45,11 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - Débogage : `EBfig()` dans la console.
 
 ## Figurines Tripo animées (dans `assets/figs3/`, intégrées le 9 déc. 2026)
-- Source : les 36 unités Tripo du prototype Godot (6 factions : Japon, Mongols, Rome, Vikings, Gaulois, Chevaliers), texturées, riggées et animées. **Carthage n'en a pas encore** et garde les figurines de `assets/figs/`.
+- Source : les 36 unités Tripo du prototype Godot (6 factions : Japon, Mongols, Rome, Vikings, Gaulois, Chevaliers), texturées, riggées et animées. Carthage (retirée pour l'instant) n'en a pas.
 - Cuisson : `tools/web/bake_figs.py` (dépôt Godot, branche `godot`). Usage : `python3 bake_figs.py <dossier units> <sortie> [clés]`. Pour chaque unité : `<clé>.geo.bin` (2 niveaux : environ 2 600 et 950 triangles), `<clé>.anim.bin` (poses en demi-flottants), `<clé>.webp` (texture 512 px). `figs3.json` liste les clips `idle`, `run`, `melee` ou `shoot`, et `fall`.
 - Affichage (`f3Prepare`, `f3Mat`, `f3Frame`) : texture d'animation lue dans le shader (WebGL2 requis, sinon retour aux anciennes figurines). Un maillage instancié par (unité, côté, niveau). Les figurines priment sur `assets/figs/` dès qu'elles sont chargées.
 - Couleur d'équipe : la texture est éclaircie (`F3_GAIN`) puis teintée à `F3_TEAM` (38 %) vers la couleur du côté, à luminance constante. Ne pas descendre sous ~30 % : en bataille miroir (Japon contre Japon), c'est la seule différence entre les deux armées.
-- Les morts jouent le clip `fall` (accéléré à 1,3 s max) puis restent au sol (`F3.dead`, niveau lointain). Les anciennes capsules ne servent plus qu'en mode Simple, pour Carthage et pour les éléphants.
+- Les morts jouent le clip `fall` (accéléré à 1,3 s max) puis restent au sol (`F3.dead`, niveau lointain). Les anciennes capsules ne servent plus qu'en mode Simple.
 - Débogage : `EBf3()` dans la console.
 - Les piquiers chevaliers tiennent leur pique en travers au repos : c'est l'animation Tripo, identique dans la version Godot.
 
