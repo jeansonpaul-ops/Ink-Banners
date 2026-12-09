@@ -1,5 +1,5 @@
 /* Ink & Banners : fonctionne hors ligne une fois installé */
-const CACHE='ink-v16';
+const CACHE='ink-v17';
 const FILES=['./assets/gold-leaf.jpg','./assets/fonts/yuji-syuku-latin-400-normal.woff2','./assets/fonts/yuji-syuku-latin-ext-400-normal.woff2',
   "./",
   "assets/brush.webp",
@@ -21,6 +21,7 @@ const FILES=['./assets/gold-leaf.jpg','./assets/fonts/yuji-syuku-latin-400-norma
   "assets/brand/ib-fond-scriptorium.webp",
   "assets/brand/ib-logo-detoure.webp",
   "assets/brand/ib-logo-ecran-titre.webp",
+  "assets/brand/ib-logo-menu.webp",
   "assets/brand/ib-plume.webp",
   "assets/brand/ib-sceau.webp",
   "assets/fonts/cinzel-latin-400-normal.woff2",

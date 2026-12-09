@@ -65,7 +65,7 @@ button:disabled{opacity:.4;cursor:default}
 </style>
 <style>
 /* ---------- INTRO (chronique → sceau → logo) ---------- */
-.intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0d0507;color:#f0e2c0;cursor:pointer;-webkit-user-select:none;user-select:none;--lw:min(84vw,900px,118dvh);transition:opacity .8s ease}
+.intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0d0507;color:#f0e2c0;cursor:pointer;-webkit-user-select:none;user-select:none;--lw:min(66vw,700px,92dvh);transition:opacity .8s ease}
 .intro.out{opacity:0;pointer-events:none}
 .in-bg{position:absolute;inset:-2%;background:#120a08 url(assets/brand/ib-fond-scriptorium.webp) center/cover;opacity:0;transform:scale(1.14);transition:opacity 2.2s ease,transform 16s cubic-bezier(.2,.6,.3,1)}
 .in-glow{position:absolute;inset:0;background:radial-gradient(circle at 40% 47%,rgba(255,176,90,.38),rgba(255,140,60,.08) 22%,transparent 40%);mix-blend-mode:screen;opacity:0;transition:opacity 2s ease}
@@ -77,7 +77,7 @@ button:disabled{opacity:.4;cursor:default}
 .in-lines{position:absolute;left:0;right:0;top:58%;height:3em;text-align:center;pointer-events:none}
 .in-lines::before{content:"";position:absolute;left:4%;right:4%;top:-1.6em;height:4.6em;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(10,4,6,.78),rgba(10,4,6,.35) 60%,transparent 100%);opacity:0;transition:opacity 1s ease}
 .intro.l1 .in-lines::before,.intro.l2 .in-lines::before,.intro.l3 .in-lines::before{opacity:1}
-.in-l{position:absolute;left:6%;right:6%;top:0;margin:0;font:italic 400 clamp(22px,3.4vw,38px)/1.25 "EB Garamond",Georgia,serif;letter-spacing:.14em;color:#f2e4c4;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity .7s ease,filter .7s ease,transform .9s ease,letter-spacing 1.4s ease}
+.in-l{position:absolute;left:6%;right:6%;top:0;margin:0;font:italic 400 clamp(22px,3.4vw,38px)/1.25 "EB Garamond",Georgia,serif;letter-spacing:.06em;color:#f2e4c4;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity .7s ease,filter .7s ease,transform .9s ease,letter-spacing 1.4s ease}
 .intro.l1 [data-n="1"],.intro.l2 [data-n="2"],.intro.l3 [data-n="3"]{opacity:1;filter:none;transform:none;letter-spacing:.02em;transition-duration:1s,1s,1.2s,1.6s}
 .in-stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .in-stage>*{grid-area:1/1}
@@ -95,12 +95,12 @@ button:disabled{opacity:.4;cursor:default}
 .in-splash i:nth-child(9){--a:330deg;--d:min(23vmin,180px);--s:14px}
 .intro.s-hit .in-splash i{animation:inSplat .9s cubic-bezier(.15,.8,.3,1) forwards}
 @keyframes inSplat{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1)}}
-.in-logo{position:relative;width:var(--lw);aspect-ratio:1920/1047;opacity:0;clip-path:inset(0 50% 0 50%);transition:clip-path 1.15s cubic-bezier(.2,.7,.2,1),opacity .5s ease;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);filter:brightness(.92) sepia(.1)}
+.in-logo{position:relative;width:var(--lw);aspect-ratio:1138/787;opacity:0;clip-path:inset(0 50% 0 50%);transition:clip-path 1.15s cubic-bezier(.2,.7,.2,1),opacity .5s ease;filter:drop-shadow(0 14px 24px rgba(8,3,4,.6)) brightness(.98) sepia(.1)}
 .in-logo img{display:block;width:100%;height:100%}
-.in-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,180,.55) 50%,transparent 65%);mix-blend-mode:soft-light;transform:translateX(-120%)}
+.in-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,180,.55) 50%,transparent 65%) no-repeat 100% 0/300% 100%;mix-blend-mode:soft-light;-webkit-mask:url(assets/brand/ib-logo-menu.webp) center/100% 100%;mask:url(assets/brand/ib-logo-menu.webp) center/100% 100%}
 .intro.s-logo .in-logo,.intro.fin .in-logo{opacity:1;clip-path:inset(0 0 0 0)}
 .intro.s-logo .in-logo::after{animation:inSheen 1.8s ease-in-out .9s forwards}
-@keyframes inSheen{to{transform:translateX(120%)}}
+@keyframes inSheen{to{background-position:0 0}}
 .in-pen{position:relative;width:calc(var(--lw)*.42);height:calc(var(--lw)*.045);transform:translateY(calc(var(--lw)*.205))}
 .in-pen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .in-pen path{fill:none;stroke:#2a1410;stroke-width:3;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.3s cubic-bezier(.45,0,.4,1)}
@@ -122,14 +122,14 @@ body.intro-on .ov{visibility:hidden}
 <div id="intro" class="intro" role="dialog" aria-label="Introduction — touche pour continuer" tabindex="-1">
   <div class="in-bg"></div><div class="in-glow"></div><div class="in-dark"></div>
   <div class="in-lines" aria-live="polite">
-    <p class="in-l" data-n="1">Kyōto, la Gaule, Carthage, Paris…</p>
+    <p class="in-l" data-n="1">Kyōto, Kyūshū, la Gaule, Paris…</p>
     <p class="in-l" data-n="2">Partout, des armées attendent leurs ordres.</p>
     <p class="in-l" data-n="3">Prends la plume. Trace la guerre.</p>
   </div>
   <div class="in-stage">
     <img class="in-seal" src="assets/brand/ib-sceau.webp" alt="">
     <div class="in-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="in-logo"><img src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"></div>
+    <div class="in-logo"><img src="assets/brand/ib-logo-menu.webp" alt="Ink &amp; Banners"></div>
     <div class="in-pen" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><path pathLength="600" d="M8 24C60 10 110 34 160 22S250 8 300 20s60 10 92 2"/></svg><img src="assets/brand/ib-plume.webp" alt=""></div>
   </div>
   <p class="in-tap">Touche l’écran pour prendre la plume</p>
@@ -369,7 +369,7 @@ button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
 .scroll.byobu{max-width:1240px}
 .bytop{gap:4px;margin-bottom:6px}
 .bytitle{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center}
-.bylogo{display:block;width:min(560px,66vw,calc((100dvh - 400px)*1.834));height:auto;margin:-2% 0 -4%;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);filter:brightness(.9) sepia(.12)}
+.bylogo{display:block;width:min(460px,54vw,calc((100dvh - 380px)*1.446));height:auto;margin:0 0 12px;filter:drop-shadow(0 12px 20px rgba(8,3,4,.6)) drop-shadow(0 2px 3px rgba(8,3,4,.5))}
 .bytitle span{font:italic 400 clamp(15px,1.7vw,19px)/1.3 var(--serif);color:#f0e0bd;letter-spacing:.06em;text-shadow:0 2px 8px #000}
 .byact{margin-top:6px}
 .byscreen{--bw:min(236px,21vw,calc((100dvh - 360px)*.639));display:grid;grid-template-columns:repeat(4,var(--bw));justify-content:center;gap:clamp(10px,2.4vw,34px);border:0;box-shadow:none;background:none;height:auto;min-height:0;margin-top:4px}
@@ -390,6 +390,18 @@ button:focus-visible,input:focus-visible{outline-color:var(--gilt)}
 @media(max-height:620px) and (min-width:561px){.bylogo{width:min(420px,50vw)}.byscreen{--bw:min(200px,19vw,calc((100dvh - 250px)*.639))}}
 @media(orientation:portrait) and (min-width:561px){.byscreen{--bw:min(230px,30vw,calc((100dvh - 520px)*.32));grid-template-columns:repeat(2,var(--bw));column-gap:clamp(24px,6vw,60px);row-gap:18px}}
 .setq{margin-top:6px}.setq-n{font-size:14px!important;color:var(--t2);margin:6px 0 4px!important}
+/* écran de campagne : cadre de parchemin bordé d'or comme les autres panneaux (fin de l'ancien cadre noir à ombre dure) */
+.cbar{gap:0 16px;align-items:baseline;margin-bottom:4px}
+.cbar>b{margin-right:4px}
+.cbar>span{font-size:15px;color:#5a4632;font-variant-numeric:tabular-nums}
+.cbar>span b{font:600 20px/1 var(--serif);color:var(--wax)}
+.cbar>span:nth-of-type(2){margin-left:auto}
+.cbar>span:nth-of-type(n+3)::before{content:"";display:inline-block;width:1px;height:14px;margin-right:16px;vertical-align:-1px;background:rgba(90,29,47,.28)}
+.camp svg{border:1.5px solid #6b4a2a;border-radius:4px;box-shadow:0 0 0 3px rgba(239,227,200,.9),0 0 0 4.5px var(--gilt),0 16px 32px -14px rgba(0,0,0,.6)}
+.pinfo{border:1.5px solid rgba(107,74,42,.55);border-radius:4px;background:rgba(255,249,234,.42);box-shadow:0 0 0 3px rgba(239,227,200,.6);padding:16px;gap:8px}
+.pinfo h3{font-size:22px}
+.log{border-left:0;padding-left:16px;position:relative}
+.log::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7a2a40,var(--wax2))}
 </style>
 <style>
 /* ================= KIT PICTOS (badges, emblèmes, commandes) ================= */
@@ -1323,7 +1335,7 @@ function finish(winner,why){
   ended=true;phase='end';paused=true;const win=winner===mySide||cfg.mode==='hot';SFX.gong(winner===mySide);hud();
   let extra='';if(cfg.mode==='campaign')extra=campResult(winner);
   const who=cfg.mode==='hot'?(winner===0?'Le clan Indigo l’emporte':'Le clan Vermillon l’emporte'):win?'Victoire':'Défaite';
-  showOv(`<div class="seal ${win?'sv':'sd'}">${win?'勝':'敗'}</div><h1>${who}</h1>${why?`<p><b>${why}</b></p>`:''}<p>${flow==='rt'?'Durée '+mmss(btime):turn+' tours'} · ${mySide?kills[1]:kills[0]} régiments ennemis vaincus · ${mySide?kills[0]:kills[1]} perdus (anéantis ou en fuite).</p>${extra}<div class="row">${cfg.mode==='campaign'?'<button class="go" data-a="camp">Retour à la campagne</button>':cfg.mode==='online'?'<button class="go" data-a="main">Menu</button>':'<button class="go" data-a="again">Rejouer</button><button data-a="main">Menu</button>'}</div>`);
+  showOv(`<div class="seal ${win?'sv':'sd'}">${win?'勝':'敗'}</div><h1>${who}</h1>${why?`<p><b>${why}</b></p>`:''}<p>${flow==='rt'?'Durée '+mmss(btime):turn+' tours'} · ${mySide?kills[1]:kills[0]} régiments ennemis vaincus · ${mySide?kills[0]:kills[1]} perdus (anéantis ou en fuite)</p>${extra}<div class="row">${cfg.mode==='campaign'?'<button class="go" data-a="camp">Retour à la campagne</button>':cfg.mode==='online'?'<button class="go" data-a="main">Menu</button>':'<button class="go" data-a="again">Rejouer</button><button data-a="main">Menu</button>'}</div>`);
 }
 
 /* ---------- campagnes historiques ---------- */
@@ -1540,9 +1552,9 @@ const lastCamp=()=>{try{return JSON.parse(localStorage.getItem('eb-last')||'null
 const EMB={camp:'<path d="M14 40V18h4v-5h4v5h4v-5h4v5h4v22z"/><path d="M21 40v-6a3 3 0 0 1 6 0v6M11 40h26"/>',quick:'<path d="M11 37 37 11M37 37 11 11M12 30l6 6M36 30l-6 6"/><circle cx="9" cy="39" r="1.6"/><circle cx="39" cy="39" r="1.6"/>',online:'<path d="M13 41V9M13 11h12l-3 5 3 5H13M35 41V9M35 11H23l3 5-3 5h12"/>',help:'<path d="M24 15c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V13c-4-1-10-1-14 2zM24 15v24"/>'};
 function bpanel(i,a,k,t,d,pr){return`<button class="bp${pr?' pr':''}" data-a="${a}" style="--i:${i}"><span class="bn-in"><svg class="emb" viewBox="0 0 48 48" aria-hidden="true">${EMB[a]||''}</svg><b>${t}</b><small>${d}</small></span></button>`}
 function mainMenu(){const lc=lastCamp(),lcOk=lc&&CAMPS[lc.cid]&&CAMPS[lc.cid].sides[lc.sid]&&hasSave(lc.cid,lc.sid);
-  showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-ecran-titre.webp" alt="Ink &amp; Banners"><span>Six armées · trois époques · une plume</span></div>
+  showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-menu.webp" alt="Ink &amp; Banners"><span>Six armées · trois époques · une plume</span></div>
   <div class="byact">${inGame()?'<button class="go" data-a="resume">Reprendre la bataille</button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit">Abandonner la bataille</button>':''}${!inGame()&&lcOk?`<button class="go" data-a="campgo" data-cid="${lc.cid}" data-sid="${lc.sid}">Reprendre : ${esc(CAMPS[lc.cid].title)}</button>`:''}</div></div>
-  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Quatre guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'Depuis le lien Claude seulement')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
+  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Quatre guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'À ouvrir depuis Claude')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
   `,'byobu')}
 function mainMenuOld(){showOv(`<div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Mène ton armée à la guerre : campagne au tour par tour, batailles en temps réel avec pause, ordres tracés au pinceau. Six armées de trois époques : samouraïs et Mongols, Rome et Gaulois, chevaliers et Vikings.</p>
   <div class="menu">${inGame()?'<button class="go" data-a="resume"><b>Reprendre la bataille</b></button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit"><b>Abandonner la bataille</b><span>Compte comme une défaite.</span></button>':''}

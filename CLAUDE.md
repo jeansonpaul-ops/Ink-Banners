@@ -61,6 +61,7 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 | Fichier | Contenu | Usage prévu | Limites |
 |---|---|---|---|
 | `ib-logo-ecran-titre.webp` | Logo complet sur parchemin, 1920×1047 | Écran titre / chargement | Opaque |
+| `ib-logo-menu.webp` | Logo détouré posé sur un parchemin découpé suivant son contour, transparent | Menu principal et intro (sur fond sombre) | Fabriqué à partir de `ib-logo-detoure.webp` : à refaire si le logo change |
 | `ib-logo-detoure.webp` | Logo détouré (transparent) | Superposé sur fond **clair** (washi, parchemin) | Illisible sur fond sombre |
 | `ib-sceau.webp` | Sceau de cire seul, transparent | Bouton principal, badge, tampon de validation d'ordre | Monogramme lu « LB » (voir défauts) |
 | `ib-icone-app.png` | Icône arrondie, transparente | Visuel promo | Pas pour le manifest |
