@@ -26,6 +26,14 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 - **Kanji réservés au Japon** (clan samouraï et clans japonais des campagnes). Les autres factions utilisent des abréviations latines (sceau des Mongols : `KHAN`, unités `Lan Gar ArM Bom Cav Khn`). Toute nouvelle faction suit cette règle.
 - **Intro** (`#intro`, en tout début de `<body>`) : scriptorium, 3 phrases de chronique, chute du sceau, logo qui se déroule, trait de plume, puis « Touche l'écran ». Un toucher saute à la fin, un second ouvre le menu. Le bouton « Passer » sort directement. Si « animations réduites » est activé, l'intro s'affiche directement à l'état final.
 - Le HUD de bataille doit rester sur une seule ligne à 1180 px (`font-size-adjust:.44` sur le HUD, `.go` en 14 px).
+- **Interface de bataille (refonte du 9 déc. 2026, après critique UI/UX)** :
+  - Fiche de régiment (`renderCard`, `placeCard`) **rangée au bord droit** (ton armée se déploie à gauche, ou en bas en portrait), compacte : description et terrain derrière le bouton « i » (`cardMore`, mémorisé dans `eb-card-more`). Elle glisse hors de l'écran pendant un tracé ; la consigne du haut passe alors à gauche (`.stage.carded`).
+  - Caméra : une **boussole** (`#cCmp`, en bas à gauche) ouvre les six commandes (`.camw.open`).
+  - Vue d'ensemble `homeView(side)` : en **portrait, la carte est tournée d'un quart** (ton armée en bas). Recul maximal porté à 2 600.
+  - Drapeaux des régiments agrandis avec la distance (×1 à ×2,4) pour rester lisibles de loin.
+  - Barre des régiments : cartes souples (94 à 176 px) qui tiennent toutes à l'écran ; effectif et état, nom sur deux lignes, barres hommes et moral légendées par leurs pictos ; fondu à droite si elles débordent.
+  - **Lasso au stylet** : un trait qui part d'un endroit vide et se referme autour de régiments les choisit tous (`grp`, `inPoly`). Fiche de groupe (`groupCard`) : formation et allure pour tous. Un chemin tracé depuis l'un d'eux est suivi par tous en gardant leur écart ; toucher un ennemi les envoie tous à l'attaque. Toucher un autre régiment ou le vide défait le groupe.
+  - Fin de bataille : page de chronique (`finish`, classe `.fin`) avec sceau qui frappe (animation coupée si « animations réduites »), une phrase de chroniqueur et le registre des deux armées régiment par régiment.
 
 ## Kit pictos (dans `assets/pictos/`, intégré le 6 déc. 2026)
 - `manifest.json` : correspondance kit → unités du jeu (faction, type `taisho/yari/samu/yumi/teppo/kiba`).
