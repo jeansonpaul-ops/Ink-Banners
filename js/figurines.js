@@ -34,13 +34,21 @@ async function figPrepare(){
    octaédrique 5+5 bits). Le shader lit deux poses et les mélange : tout reste instancié (un appel de dessin par
    unité, côté et niveau). Prioritaires sur assets/figs. WebGL2 requis. */
 const F3={man:null,buf:{},tex:{},anim:{},mesh:{},dead:{},geo:{},ready:{},cnt:{}};const F3_DIR='assets/figs3/',F3_TEAM=.38,F3_GAIN=1.4;
+/* masque d'équipe par teinte : seules les étoffes de la couleur d'uniforme prennent la couleur du côté (92 %),
+   le reste n'est que légèrement teinté. [teinte 0-1, demi-largeur, saturation minimale, teinte du reste]. Les factions absentes
+   (cuir, fer, laine brune : pas de couleur d'uniforme repérable) gardent la teinte globale F3_TEAM. */
+const F3_MASK={japon:[.585,.07,.3,.16],rome:[.995,.035,.55,.28]};
 const F3_HDR='uniform highp sampler2D uAnim;uniform vec3 uOff;uniform float uScale;attribute float aVid;attribute vec3 aAnim;\nvec3 octN(float a){float y=floor(a/32.+.01);float x=a-y*32.;vec2 o=vec2(x,y)/31.*2.-1.;vec3 n=vec3(o,1.-abs(o.x)-abs(o.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return normalize(n);}\n';
 function f3Mat(key,side,box){const mat=lam('#ffffff',{map:F3.tex[key],side:THREE.DoubleSide});const h=Math.max(4,box.max.y-Math.min(0,box.min.y)),c=box.getCenter(new V3());
-  mat.userData.u={uAnim:{value:F3.anim[key]},uOff:{value:new V3(c.x,0,c.z)},uScale:{value:h},uTeam:{value:(()=>{const c=new THREE.Color(COL.side[side]);return c.multiplyScalar(1/Math.max(.05,c.r*.3+c.g*.59+c.b*.11))})()}};
+  mat.userData.u={uAnim:{value:F3.anim[key]},uOff:{value:new V3(c.x,0,c.z)},uScale:{value:h},uTeam:{value:(()=>{const c=new THREE.Color(COL.side[side]);return c.multiplyScalar(1/Math.max(.05,c.r*.3+c.g*.59+c.b*.11))})()},uHue:{value:(()=>{const m=F3_MASK[key.split('-')[0]];return m?new THREE.Vector4(m[0],m[1],m[2],m[3]):new THREE.Vector4(0,0,1,F3_TEAM)})()}};
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,mat.userData.u);
     sh.vertexShader=F3_HDR+sh.vertexShader.replace('#include <beginnormal_vertex>','ivec2 fa=ivec2(int(aVid+.5),int(aAnim.x+.5)),fb=ivec2(int(aVid+.5),int(aAnim.y+.5));vec4 pA=texelFetch(uAnim,fa,0),pB=texelFetch(uAnim,fb,0);vec3 objectNormal=normalize(mix(octN(pA.w),octN(pB.w),aAnim.z));')
       .replace('#include <begin_vertex>','vec3 transformed=mix(pA.xyz,pB.xyz,aAnim.z)*uScale+uOff;');
-    sh.fragmentShader='uniform vec3 uTeam;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 f3c=min(diffuseColor.rgb*'+F3_GAIN.toFixed(2)+',vec3(1.));diffuseColor.rgb=mix(f3c,dot(f3c,vec3(.3,.59,.11))*uTeam,'+F3_TEAM.toFixed(3)+');')};
+    sh.fragmentShader='uniform vec3 uTeam;uniform vec4 uHue;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 f3c=min(diffuseColor.rgb*'+F3_GAIN.toFixed(2)+',vec3(1.));'+
+      'float f3x=max(f3c.r,max(f3c.g,f3c.b)),f3d=f3x-min(f3c.r,min(f3c.g,f3c.b)),f3h=0.;'+
+      'if(f3d>.0001){f3h=f3x==f3c.r?mod((f3c.g-f3c.b)/f3d,6.):f3x==f3c.g?(f3c.b-f3c.r)/f3d+2.:(f3c.r-f3c.g)/f3d+4.;f3h/=6.;}'+
+      'float f3m=uHue.y>0.?clamp((uHue.y-abs(fract(f3h-uHue.x+.5)-.5))/(uHue.y*.5),0.,1.)*clamp((f3d/max(f3x,.001)-uHue.z)/.15,0.,1.)*clamp((f3x-.08)/.1,0.,1.):0.;'+
+      'float f3l=dot(f3c,vec3(.3,.59,.11));diffuseColor.rgb=mix(f3c,mix(f3l,max(f3l,.3),f3m)*uTeam,mix(uHue.w,.92,f3m));')};
   mat.customProgramCacheKey=()=>'f3';return mat}
 function f3Geo(key,lod,cap){const m=F3.man[key],L=m[lod],buf=F3.buf[F3_DIR+key+'.geo.bin'],A=F3.buf[F3_DIR+key+'.anim.bin'];let o=L.o;
   const UVq=new Uint16Array(buf,o,L.v*2);o+=L.v*4;const VID=new Uint16Array(buf,o,L.v);o+=L.v*2;o+=(4-o%4)%4;const IDX=L.v<65536?new Uint16Array(buf,o,L.i):new Uint32Array(buf,o,L.i);
