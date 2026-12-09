@@ -114,11 +114,25 @@ for o in meshes:
     if p in c["horse_parts"]:
         # cheval : jambes sous le ventre, corps au-dessus, transition douce
         Wb = weights(P, body)
-        Wl = weights(P, legs, power=6.0, top=2)
-        # pour chaque sommet, la jambe la plus proche décide s'il est « jambe »
-        dl = np.min(np.stack([seg_dist(P, *segs[n]) for n in legs], 1), 1)
+        # chaque sommet n'appartient qu'à UNE jambe (la plus proche) : sinon un sabot reçoit
+        # un peu du poids de la jambe voisine et s'étire en éclat quand les jambes se croisent
+        Dl = np.stack([seg_dist(P, *segs[n]) for n in legs], 1)
+        nleg = len(c["legs"])
+        Dleg = Dl.reshape(len(P), nleg, 2).min(2)
+        # pièce entièrement sous le ventre (jambe isolée) : une seule jambe pour toute la pièce
         z = P[:, 2]
-        tleg = np.clip((belly + 0.03 - z) / 0.06, 0, 1) * (dl < 0.09)
+        if np.mean(z < belly + 0.03) > 0.85:
+            own = np.full(len(P), np.bincount(Dleg.argmin(1), minlength=nleg).argmax())
+        else:
+            own = Dleg.argmin(1)
+        Wl = np.zeros((len(P), len(legs)))
+        Wi = 1.0 / (Dl + 1e-4) ** 6.0
+        rows = np.arange(len(P))
+        for k in range(2):
+            Wl[rows, own * 2 + k] = Wi[rows, own * 2 + k]
+        Wl /= Wl.sum(1, keepdims=True)
+        dl = Dleg[rows, own]
+        tleg = np.clip((belly + 0.03 - z) / 0.06, 0, 1) * (dl < 0.12)
         names = body + legs
         W = np.concatenate([Wb * (1 - tleg)[:, None], Wl * tleg[:, None]], 1)
         if c.get("rider_zmin") is not None:

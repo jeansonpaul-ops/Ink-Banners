@@ -185,12 +185,85 @@ func _build_actors(scene: PackedScene) -> void:
 			for nm in ap.get_animation_list():
 				var base := String(nm).get_slice("_", 0).get_slice(".", 0)
 				anim_names[base] = nm
-				if base in ["walk", "run", "idle", "slash"]:
-					ap.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+			_alias_attacks(ap)
 		actors.append(a)
 		players.append(ap)
 		cur_anim[i] = ""
 		_play(i, "idle", rng.randf() * 5.0)
+
+## Les préréglages Tripo donnent des noms d'attaque différents selon l'arme :
+## « melee » = premier coup trouvé (slash, chop), « shoot » = premier tir (shoot, fire, pitch, aim).
+## Chaque entrée : vitesse de lecture, instant de départ (fraction), boucle.
+const MELEE_ANIMS := {"slash": [1.7, 0.0], "chop": [1.6, 0.05]}
+const SHOOT_ANIMS := {"aim": [1.0, 0.0], "shoot": [1.4, 0.0], "fire": [1.0, 0.0], "pitch": [1.25, 0.08]}
+var melee_spd := 1.0
+var melee_from := 0.0
+var shoot_spd := 1.0
+var shoot_from := 0.0
+
+## Unités dont la pose de modélisation est déjà la pose de tir (arbalète épaulée) :
+## les préréglages Tripo retournent l'arme, on fabrique plutôt un tir depuis cette pose.
+const REST_AIM := ["chevaliers-teppo"]
+
+func _alias_attacks(ap: AnimationPlayer) -> void:
+	if ("%s-%s" % [fac, t]) in REST_AIM and anim_names.has("idle"):
+		_make_rest_aim(ap)
+	for b in MELEE_ANIMS:
+		if anim_names.has(b):
+			anim_names["melee"] = anim_names[b]
+			# les coups Tripo durent ~6,6 s (garde comprise) : on accélère ; ceux des chevaux riggés sont déjà courts
+			melee_spd = MELEE_ANIMS[b][0] if ap.get_animation(anim_names[b]).length > 3.0 else 1.0
+			melee_from = MELEE_ANIMS[b][1]
+			break
+	for b in SHOOT_ANIMS:
+		if anim_names.has(b):
+			anim_names["shoot"] = anim_names[b]
+			shoot_spd = SHOOT_ANIMS[b][0]
+			shoot_from = SHOOT_ANIMS[b][1]
+			break
+	for base in ["walk", "run", "idle", "melee"]:
+		if anim_names.has(base):
+			ap.get_animation(anim_names[base]).loop_mode = Animation.LOOP_LINEAR
+	if anim_names.has("shoot"):
+		ap.get_animation(anim_names["shoot"]).loop_mode = Animation.LOOP_NONE
+
+## Animation « aim » : la pose de repos du squelette, avec un petit recul du buste au tir.
+func _make_rest_aim(ap: AnimationPlayer) -> void:
+	var lib := ap.get_animation_library("")
+	if lib.has_animation("aim"):
+		anim_names["aim"] = "aim"
+		return
+	var src: Animation = ap.get_animation(anim_names["idle"])
+	var top: Node = ap.get_node(ap.root_node)
+	var a := Animation.new()
+	a.length = 1.4
+	a.loop_mode = Animation.LOOP_NONE
+	for tr in src.get_track_count():
+		var ty := src.track_get_type(tr)
+		if ty != Animation.TYPE_ROTATION_3D and ty != Animation.TYPE_POSITION_3D:
+			continue
+		var path := src.track_get_path(tr)
+		var sk := top.get_node_or_null(NodePath(String(path.get_concatenated_names()))) as Skeleton3D
+		if sk == null:
+			continue
+		var bone := String(path.get_concatenated_subnames())
+		var bi := sk.find_bone(bone)
+		if bi < 0:
+			continue
+		var rest := sk.get_bone_rest(bi)
+		var nt := a.add_track(ty)
+		a.track_set_path(nt, path)
+		if ty == Animation.TYPE_POSITION_3D:
+			a.position_track_insert_key(nt, 0.0, rest.origin)
+			continue
+		var q := rest.basis.get_rotation_quaternion()
+		a.rotation_track_insert_key(nt, 0.0, q)
+		if bone.ends_with("Spine2") or bone.ends_with("Neck"):
+			# recul : le buste part un peu en arrière au déclic puis revient
+			a.rotation_track_insert_key(nt, 0.08, q * Quaternion(Vector3.RIGHT, -0.10))
+			a.rotation_track_insert_key(nt, 0.55, q)
+	lib.add_animation("aim", a)
+	anim_names["aim"] = "aim"
 
 ## Hauteur ramenée à 1, pieds à y=0, centré en XZ, avant du modèle tourné vers -Z.
 func _normalise(inner: Node3D) -> Transform3D:
@@ -359,7 +432,8 @@ static func _puff_tex() -> Texture2D:
 func on_fire() -> void:
 	if not anim_mode or not anim_names.has("shoot"):
 		return
-	shoot_t = 1.5
+	# la ligne garde la pose de tir jusqu'à la salve suivante
+	shoot_t = maxf(1.5, cooldown * 0.85)
 	for i in n:
 		if cur_anim[i] == "shoot":
 			cur_anim[i] = ""
@@ -431,8 +505,15 @@ func update_visuals(dt: float, t_now: float) -> void:
 				k += 1
 				continue
 			a.transform = Transform3D(Basis(Vector3.UP, _yaw(sdir[i])).scaled(Vector3.ONE * fig_h), w)
-			if state == "melee" and slot < cols * 2:
-				_play(i, "slash", sphase[i])
+			if state == "melee" and slot < cols * 2 and anim_names.has("melee"):
+				_play(i, "melee", sphase[i] * 2.0, melee_spd)
+			elif shoot_t > 0.0 and not moving and dl < sp * 0.5:
+				_play(i, "shoot", -1.0, shoot_spd)
+				if cur_anim[i] == "shoot" and players[i].current_animation_position < 0.05:
+					# léger décalage entre soldats pour éviter une salve mécanique
+					players[i].seek(players[i].current_animation_length * shoot_from + fmod(sphase[i], 0.25), true)
+			elif state == "melee" and slot < cols * 2:
+				_play(i, "idle", sphase[i] * 3.0)
 			elif moving or dl > sp * 0.5:
 				_play(i, "run", sphase[i], clampf(maxf(speed_now, 20.0) / 34.0, 0.6, 1.4))
 			else:
