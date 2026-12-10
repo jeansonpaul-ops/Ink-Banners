@@ -3,7 +3,7 @@
    LAZY : figurines des armées, gardées au premier usage dans LAZYC, qui ne change que si elles changent.
    Listes et noms régénérés par tools/release.py : ne pas les éditer à la main. */
 const LAZYC='beta-ink-armees-a359deee';
-const CACHE='beta-ink-v26666221a';
+const CACHE='beta-ink-v27d54507c';
 const FILES=[
   "./",
   "manifest.webmanifest",

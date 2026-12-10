@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s);
 /* rythme des batailles : TEMPO ralentit les pertes, les tirs et l'usure du combat ; MOVE ralentit les déplacements
    (effet d'une carte plus grande sans toucher aux cartes). 1 et 1 = rythme d'avant le 9 déc. 2026. */
-const BUILD='bêta 666221a · 10/12/2026';  /* mis à jour par tools/release.py (et par tools/beta.py dans beta/) */
+const BUILD='bêta d54507c · 10/12/2026';  /* mis à jour par tools/release.py (et par tools/beta.py dans beta/) */
 /* version bêta (dossier beta/ du site) : ses parties sont rangées à part (clés « ebeta-… » au lieu de « eb-… »),
    pour qu'une bêta ne puisse jamais abîmer les sauvegardes de la version normale, servie par la même adresse */
 const BETA=/\/beta\/(index\.html)?$/.test(location.pathname);
