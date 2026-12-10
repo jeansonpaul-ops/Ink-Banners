@@ -3,7 +3,15 @@
 const $=s=>document.querySelector(s);
 /* rythme des batailles : TEMPO ralentit les pertes, les tirs et l'usure du combat ; MOVE ralentit les déplacements
    (effet d'une carte plus grande sans toucher aux cartes). 1 et 1 = rythme d'avant le 9 déc. 2026. */
-const BUILD='v25 · 10/12/2026';  /* mis à jour par tools/release.py */
+const BUILD='v25 · 10/12/2026';  /* mis à jour par tools/release.py (et par tools/beta.py dans beta/) */
+/* version bêta (dossier beta/ du site) : ses parties sont rangées à part (clés « ebeta-… » au lieu de « eb-… »),
+   pour qu'une bêta ne puisse jamais abîmer les sauvegardes de la version normale, servie par la même adresse */
+const BETA=/\/beta\/(index\.html)?$/.test(location.pathname);
+const LS0={get:Storage.prototype.getItem,set:Storage.prototype.setItem,del:Storage.prototype.removeItem};
+if(BETA){const k=x=>typeof x==='string'&&x.startsWith('eb-')?'ebeta-'+x.slice(3):x,S=Storage.prototype;
+  S.getItem=function(x){return LS0.get.call(this,k(x))};S.setItem=function(x,v){return LS0.set.call(this,k(x),v)};S.removeItem=function(x){return LS0.del.call(this,k(x))}}
+/* clés « eb-… » vues par le jeu, quelle que soit la version */
+const saveKeys=()=>{const o=[],p=BETA?'ebeta-':'eb-';try{for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i);if(r&&r.startsWith(p))o.push('eb-'+r.slice(p.length))}}catch(_){}return o};
 const TEMPO=.35,MOVE=.75;
 const WW=1600,WH=1000,TURN=6,dpr=Math.min(2,devicePixelRatio||1),GK=1.28,OK=.96;
 const FORM={ligne:'Ligne',colonne:'Colonne',carre:'Carré',disperse:'Dispersé'};

@@ -36,6 +36,7 @@ async def main():
     ap.add_argument("-n", type=int, default=20)
     ap.add_argument("--ai", type=int, nargs=2, default=[1, 1])
     ap.add_argument("--mirror", action="store_true")
+    ap.add_argument("--only", help="ne jouer que les paires où figure cette faction")
     a = ap.parse_args()
     srv, url = serve()
     wins = {f: {g: [0, 0] for g in FACS} for f in FACS}  # wins[f][g] = [victoires de f, combats]
@@ -50,6 +51,8 @@ async def main():
         await pg.wait_for_timeout(1200)
         await pg.evaluate("window.EBnoAuto=1;setQ('lo');document.querySelector('.in-skip')&&document.querySelector('.in-skip').click()")
         pairs = [(f, f) for f in FACS] if a.mirror else [(f, g) for i, f in enumerate(FACS) for g in FACS[i:]]
+        if a.only:
+            pairs = [(f, g) for f, g in pairs if a.only in (f, g) and f != g]
         for f, g in pairs:
             for k in range(a.n):
                 # moitié des combats de chaque côté ; le niveau d'IA suit le côté, pas la faction
@@ -89,7 +92,7 @@ async def main():
     if errs:
         lines += ["", "Erreurs JavaScript : " + errs[0][:300]]
     out = "\n".join(lines) + "\n"
-    if not a.mirror and a.ai == [1, 1]:
+    if not a.mirror and not a.only and a.ai == [1, 1]:
         open(os.path.join(ROOT, "tests", "equilibrage.md"), "w", encoding="utf-8").write(out)
     print("\n" + out)
     return 1 if errs else 0

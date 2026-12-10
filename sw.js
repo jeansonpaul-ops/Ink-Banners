@@ -367,12 +367,16 @@ const LAZY=[
   "assets/figs3/vikings-yumi.webp"
 ];
 const LZ=new Set(LAZY.map(f=>new URL(f,self.registration.scope).href));
+/* le site github.io est partagé avec d'autres applis et avec la bêta : ne toucher qu'à ses propres caches */
+const PFX=CACHE.replace(/v[\w-]+$/,''),HOME=new URL(self.registration.scope).pathname;
+const mine=r=>caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:true})).then(x=>x||caches.open(LAZYC).then(c=>c.match(r,{ignoreSearch:true})));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE&&n!==LAZYC).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=e.request.url.split('?')[0],same=new URL(u).origin===location.origin;
-  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./',cp));return res}).catch(()=>caches.match('./')));return}
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PFX)&&n!==CACHE&&n!==LAZYC).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=e.request.url.split('?')[0],U=new URL(u),same=U.origin===location.origin;
+  if(e.request.mode==='navigate'){if(U.pathname!==HOME&&U.pathname!==HOME+'index.html')return;
+    e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./',cp));return res}).catch(()=>mine('./')));return}
   const box=LZ.has(u)?LAZYC:CACHE;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&same){const cp=res.clone();caches.open(box).then(c=>c.put(u,cp))}return res})))});
+  e.respondWith(mine(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&same){const cp=res.clone();caches.open(box).then(c=>c.put(u,cp))}return res})))});
 /* la page demande quelles figurines sont déjà gardées (écran Règles › Hors ligne) */
 self.addEventListener('message',e=>{if(!e.data||e.data.k!=='lazy'||!e.ports[0])return;
   caches.open(LAZYC).then(c=>c.keys()).then(ks=>{const have=new Set(ks.map(r=>r.url));e.ports[0].postMessage({all:LAZY,have:LAZY.filter(f=>have.has(new URL(f,self.registration.scope).href))})})});

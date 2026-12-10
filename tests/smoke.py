@@ -13,6 +13,10 @@ import asyncio, functools, http.server, json, os, socketserver, sys, threading
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# --root <dossier> : tester un autre arbre (tools/beta.py) ; IB_PATH=beta/ : tester la page de la bêta
+if "--root" in sys.argv:
+    ROOT = sys.argv[sys.argv.index("--root") + 1]
+PAGE = os.environ.get("IB_PATH", "")
 FACS = ["japon", "mongols", "rome", "gaulois", "chevaliers", "vikings"]
 ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
@@ -24,7 +28,7 @@ def serve():
     h = functools.partial(Quiet, directory=ROOT)
     srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, "http://127.0.0.1:%d/index.html" % srv.server_address[1]
+    return srv, "http://127.0.0.1:%d/%sindex.html" % (srv.server_address[1], PAGE)
 
 
 class Run:

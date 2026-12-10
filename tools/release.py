@@ -20,13 +20,17 @@ LAZY = ("assets/figs3/", "assets/figs/")
 
 
 def asset_files():
-    html = "".join(open(os.path.join(dp, f), encoding="utf-8").read() for dp, _, fs in os.walk(os.path.join(ROOT, "js")) for f in fs) + open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    return asset_files_in(ROOT)
+
+
+def asset_files_in(root):
+    html = "".join(open(os.path.join(dp, f), encoding="utf-8").read() for dp, _, fs in os.walk(os.path.join(root, "js")) for f in fs) + open(os.path.join(root, "index.html"), encoding="utf-8").read()
     out = []
     for top in ("js", "assets", "icons"):
-        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
+        for dp, dn, fn in os.walk(os.path.join(root, top)):
             dn.sort()
             for f in sorted(fn):
-                rel = os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/")
+                rel = os.path.relpath(os.path.join(dp, f), root).replace(os.sep, "/")
                 if "carthage" in f or rel == "assets/pictos/manifest.json" or f.startswith("."):
                     continue
                 if rel.startswith("assets/pictos/i/") and f[:-5] not in html:
