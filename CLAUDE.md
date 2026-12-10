@@ -99,7 +99,7 @@ Le jeu 3D, la carte de campagne et les couleurs des armées (indigo = toi, vermi
 | `ib-reference-effet-rune.webp` | Monogramme lumineux sur une carte | **Référence seulement** : effet de sélection à coder (CSS/canvas : lueur, particules d'encre et d'or) | Fond de carte incrusté, inutilisable tel quel |
 
 ## Défauts connus des images IA
-- **Monogramme** : corrigé sur le sceau et les icônes du jeu (repeint en « IB », Cinzel, le 10 déc. 2026). Reste « LB » sur `ib-icone-app.png` (visuel promo) et `ib-banniere-armee.png`, non utilisés en jeu.
+- **Monogramme** : corrigé sur le sceau, les icônes du jeu et le sceau peint sur le fond du menu (`ib-fond-scriptorium.webp`), repeint en « IB », Cinzel, le 10 déc. 2026. Reste « LB » sur `ib-icone-app.png` (visuel promo) et `ib-banniere-armee.png`, non utilisés en jeu.
 - **Textes inventés** : la carte de la bannière d'armée porte du faux texte (« Drweys »…). Ne pas l'utiliser comme carte de jeu.
 - Le style héraldique est européen, alors que les campagnes sont aussi japonaises, gauloises ou carthaginoises.
 
