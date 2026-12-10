@@ -5,7 +5,9 @@
    plateforme. Les deux offrent la même interface : join(nom) → {on(type,cb), emit(type,données), leave()}.
    Chaque joueur écrit sa dernière valeur par type de message sous rooms/<salon>/<type>/<joueur> : les messages
    (hello, setup, orders, snap) sont tous des « derniers états », jamais une file. Règles : firebase/database.rules.json. */
-const FB_CFG=null;  /* configuration web du projet Firebase, à remplir quand le projet existe */
+/* projet Firebase « Game » (stockscan-bcdaa), où Paul range ses jeux ; base Realtime Database en Belgique (europe-west1) */
+const FB_CFG={apiKey:'AIzaSyAICuqpIAeYPwn-dtGHgYXWkR-X4Yuwq-k',authDomain:'stockscan-bcdaa.firebaseapp.com',
+  databaseURL:'https://stockscan-bcdaa-default-rtdb.europe-west1.firebasedatabase.app',projectId:'stockscan-bcdaa',appId:'1:31134153412:web:33d6e94bad3cf19ea52791'};
 const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const onlineReady=()=>!!FB_CFG||!!(window.claude&&window.claude.use);
 let roomNS=null,roomTried=false,fbDb=null;
