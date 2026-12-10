@@ -1,12 +1,34 @@
 /* Ink & Banners — jeu en ligne.
    Scripts classiques chargés dans l’ordre par index.html : ils partagent leurs constantes globales. */
 /* ---------- jeu en ligne (salon de la plateforme) ---------- */
-let roomNS=null,roomTried=false;
-async function getRoom(){if(roomNS||roomTried)return roomNS;roomTried=true;try{if(window.claude&&window.claude.use)roomNS=await window.claude.use('room')}catch(_){roomNS=null}return roomNS}
+/* Le salon passe par Firebase Realtime Database (projet d'Ink & Banners) ; dans une page Claude, par le salon de la
+   plateforme. Les deux offrent la même interface : join(nom) → {on(type,cb), emit(type,données), leave()}.
+   Chaque joueur écrit sa dernière valeur par type de message sous rooms/<salon>/<type>/<joueur> : les messages
+   (hello, setup, orders, snap) sont tous des « derniers états », jamais une file. Règles : firebase/database.rules.json. */
+const FB_CFG=null;  /* configuration web du projet Firebase, à remplir quand le projet existe */
+const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const onlineReady=()=>!!FB_CFG||!!(window.claude&&window.claude.use);
+let roomNS=null,roomTried=false,fbDb=null;
+const loadJs=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ko(new Error('script'));document.head.appendChild(s)});
+async function fbRooms(){
+  if(!fbDb){if(!window.firebase||!firebase.database){await loadJs(FB_SDK+'firebase-app-compat.js');await loadJs(FB_SDK+'firebase-database-compat.js')}
+    fbDb=(firebase.apps.length?firebase.app():firebase.initializeApp(FB_CFG)).database()}
+  const me=Math.random().toString(36).slice(2,12).padEnd(10,'0');
+  return{async join(name){
+    const ref=fbDb.ref('rooms/'+name),hs=[],mine=new Set();let n=0;
+    const off=(await fbDb.ref('.info/serverTimeOffset').once('value')).val()||0,t0=Date.now()+off-20000;
+    return{
+      on(k,cb){const r=ref.child(k),f=s=>{if(s.key===me)return;const v=s.val();if(!v||typeof v.j!=='string'||(+v.t||0)<t0)return;let d;try{d=JSON.parse(v.j)}catch(_){return}cb({data:d,sameTab:false})};
+        r.on('child_added',f);r.on('child_changed',f);hs.push([r,f])},
+      emit(k,d){const r=ref.child(k).child(me);if(!mine.has(k)){mine.add(k);r.onDisconnect().remove()}return r.set({j:JSON.stringify(d),n:++n,t:firebase.database.ServerValue.TIMESTAMP})},
+      leave(){for(const[r,f]of hs){r.off('child_added',f);r.off('child_changed',f)}for(const k of mine)ref.child(k).child(me).remove().catch(()=>{})}}}}}
+async function getRoom(){if(roomNS||roomTried)return roomNS;roomTried=true;
+  try{if(window.claude&&window.claude.use)roomNS=await window.claude.use('room');else if(FB_CFG)roomNS=await fbRooms()}catch(_){roomNS=null;roomTried=false}return roomNS}
 function netReset(){if(net&&net.r){try{net.r.leave()}catch(_){}}if(net&&net.timer)clearInterval(net.timer);net=null}
 async function onlineOpen(host,code){
-  const room=await getRoom();if(!room){onlineMenu('Le jeu en ligne n’est pas disponible ici. Il marche dans la page publiée, pour les personnes avec qui elle est partagée.');return}
-  netReset();let r;try{r=await room.join('eb-'+code)}catch(e){onlineMenu('Impossible de rejoindre le salon ('+esc(e&&e.code||'erreur')+').');return}
+  if(!navigator.onLine){onlineMenu('Pas de connexion internet : le jeu en ligne en a besoin.');return}
+  const room=await getRoom();if(!room){onlineMenu(onlineReady()?'Impossible de joindre le serveur de jeu. Vérifie la connexion et réessaie.':'Le jeu en ligne n’est pas encore ouvert dans cette version.');return}
+  netReset();let r;try{r=await room.join((BETA?'ebb-':'eb-')+code)}catch(e){onlineMenu('Impossible de rejoindre le salon ('+esc(e&&e.code||'erreur')+').');return}
   net={host,r,code,myReady:false,orders:{},lastSnap:performance.now(),lastEv:0,started:false,snapT:0};
   if(host){
     r.on('hello',m=>{if(m.sameTab||!net)return;if(m.data&&m.data.ok)net.guestOk=true;else{if(!net.started){net.started=true;startGame({fac:[pending.fac0,pending.fac1],map:pending.map,kind:pending.kind,seed:pending.seed,weather:rollWeather(pending.weather),time:pending.time,mode:'online'});closeOv()}r.emit('setup',{c:netCfg()}).catch(()=>{})}});

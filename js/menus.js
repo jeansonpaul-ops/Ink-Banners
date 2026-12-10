@@ -16,13 +16,13 @@ function bpanel(i,a,k,t,d,pr){return`<button class="bp${pr?' pr':''}" data-a="${
 function mainMenu(){const lc=lastCamp(),lcOk=lc&&CAMPS[lc.cid]&&CAMPS[lc.cid].sides[lc.sid]&&hasSave(lc.cid,lc.sid);
   showOv(`<div class="bytop"><div class="bytitle"><img class="bylogo" src="assets/brand/ib-logo-menu.webp" alt="Ink &amp; Banners"><span>${BETA?'<b class="beta">Bêta</b> ':''}Six armées · trois époques · une plume</span></div>
   <div class="byact">${inGame()?'<button class="go" data-a="resume">Reprendre la bataille</button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit">Abandonner la bataille</button>':''}${!inGame()&&lcOk?`<button class="go" data-a="campgo" data-cid="${lc.cid}" data-sid="${lc.sid}">Reprendre : ${esc(CAMPS[lc.cid].title)}</button>`:''}</div></div>
-  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Quatre guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',(window.claude&&window.claude.use)?'Un ami sur son iPad':'À ouvrir depuis Claude')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
+  <div class="byscreen">${bpanel(0,'camp','戦','Campagnes','Quatre guerres de l’histoire',true)}${bpanel(1,'quick','陣','Bataille','Ton armée, ton trésor')}${bpanel(2,'online','縁','En ligne',onlineReady()?'Un ami sur son iPad':'Bientôt')}${bpanel(3,'help','巻','Règles & paramètres','Ordres, moral, graphismes')}</div>
   `,'byobu')}
 function mainMenuOld(){showOv(`<div class="seal">令</div><h1>Ink &amp; Banners</h1><p>Mène ton armée à la guerre : campagne au tour par tour, batailles en temps réel avec pause, ordres tracés au pinceau. Six armées de trois époques : samouraïs et Mongols, Rome et Gaulois, chevaliers et Vikings.</p>
   <div class="menu">${inGame()?'<button class="go" data-a="resume"><b>Reprendre la bataille</b></button>':''}${inGame()&&cfg.mode==='campaign'?'<button data-a="forfeit"><b>Abandonner la bataille</b><span>Compte comme une défaite.</span></button>':''}
   ${mcard('camp','Campagnes','Quatre guerres de l’histoire : Kyōto, les invasions mongoles, César en Gaule, le siège de Paris.')}
   ${mcard('quick','Bataille','Choisis ton armée et celle de l’adversaire, bataille rangée ou siège, contre l’IA ou à deux sur cet iPad.')}
-  ${(window.claude&&window.claude.use)?mcard('online','En ligne','Affronte un ami sur son appareil, avec un code de partie.'):mcard('online','En ligne','Disponible seulement depuis le lien Claude du jeu, pas dans l’app installée.')}
+  ${onlineReady()?mcard('online','En ligne','Affronte un ami sur son appareil, avec un code de partie.'):mcard('online','En ligne','Disponible seulement depuis le lien Claude du jeu, pas dans l’app installée.')}
   ${mcard('help','Règles','Commandes, régiments, formations, moral, sièges et campagne.')}</div>
   <div class="qrow"><span>Graphismes</span><div class="seg segq"><button data-a="qhi" class="${Q==='hi'?'on':''}">Encre (plus beau)</button><button data-a="qlo" class="${Q!=='hi'?'on':''}">Simple (plus fluide)</button></div></div>`)}
 const ERA={japon:'Japon',mongols:'Steppe',rome:'Antiquité',gaulois:'Antiquité',chevaliers:'Moyen Âge',vikings:'Moyen Âge'},FLAGURL={};
@@ -55,7 +55,7 @@ function recruitMenu(){
   <div class="builders">${armyBuilder(0)}${pending.opp==='manual'?armyBuilder(1):`<div class="builder e ro">${armyBuilder(1).replace(/<button[^>]*>[−+]<\/button>/g,'')}</div>`}</div>
   <div class="row"><button data-a="quick">Retour</button><button class="go" data-a="startq">Vers le champ de bataille</button></div>`,'setup')}
 
-function onlineMenu(msg){showOv(`<h1>En ligne</h1>${msg?`<p><b>${msg}</b></p>`:''}<p>Ton ami doit avoir accès à cette page (partagée avec lui). Tu joues Indigo, il joue Vermillon. Les parties en ligne se jouent au tour par tour : chacun trace ses ordres puis touche « Prêt ».</p>
+function onlineMenu(msg){showOv(`<h1>En ligne</h1>${msg?`<p><b>${msg}</b></p>`:''}<p>Ton ami ouvre le jeu sur son iPad, à la même adresse que toi${BETA?' (la bêta)':''}, puis « En ligne » › « Rejoindre » avec ton code. Il faut une connexion internet. Tu joues Indigo, il joue Vermillon. Les parties en ligne se jouent au tour par tour : chacun trace ses ordres puis touche « Prêt ».</p>
   <h2>Créer une partie</h2>${setupBlock(false)}<div class="row"><button class="go" data-a="host">Créer et obtenir un code</button></div>
   <h2>Rejoindre une partie</h2><input id="code" maxlength="4" placeholder="code" autocomplete="off" aria-label="Code de la partie"><div class="row"><button class="go" data-a="join">Rejoindre</button></div>
   <div class="row"><button data-a="main">Retour</button></div>`,'setup')}

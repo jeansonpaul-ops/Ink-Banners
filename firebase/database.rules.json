@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^ebb?-[a-z]{4}$/)",
+        "$type": {
+          "$player": {
+            ".write": "$room.matches(/^ebb?-[a-z]{4}$/) && ($type == 'hello' || $type == 'setup' || $type == 'orders' || $type == 'snap') && $player.matches(/^[a-z0-9]{10}$/)",
+            ".validate": "newData.hasChildren(['j', 'n', 't']) && newData.child('j').isString() && newData.child('j').val().length < 40000 && newData.child('n').isNumber() && newData.child('t').val() == now",
+            "j": {".validate": true},
+            "n": {".validate": true},
+            "t": {".validate": true},
+            "$other": {".validate": false}
+          }
+        }
+      }
+    }
+  }
+}
