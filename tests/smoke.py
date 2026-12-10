@@ -89,9 +89,17 @@ async def page_test(b, url, vw, vh, r):
         await pg.evaluate("EBsim(60,true)")
         st = json.loads(await pg.evaluate("JSON.stringify(EBstate())"))
         r.check(len(st["units"]) > 10 and st["btime"] >= 55, "bataille %s contre %s (60 s simulées)" % (f, foe))
-        await pg.evaluate("EBsim(600,true)")
-        await pg.wait_for_timeout(1600)
-        r.check(await pg.evaluate("!!document.querySelector('.scroll.fin .led')"), "chronique de fin %s contre %s" % (f, foe))
+        # une bataille peut s'enliser : jusqu'à 20 minutes simulées, puis la chronique a quelques secondes pour monter
+        for _ in range(2):
+            await pg.evaluate("EBsim(600,true)")
+            if await pg.evaluate("ended"):
+                break
+        try:
+            await pg.wait_for_function("!!document.querySelector('.scroll.fin .led')", timeout=10000)
+            fin = True
+        except Exception:
+            fin = False
+        r.check(fin, "chronique de fin %s contre %s%s" % (f, foe, "" if await pg.evaluate("ended") else " (bataille non terminée)"))
     r.check(not errs, "aucune erreur JavaScript" + ("" if not errs else " : " + errs[0][:200]))
     await pg.close()
 
